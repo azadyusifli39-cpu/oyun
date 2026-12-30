@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Açıq Dünya Maşın və Avtoyuma Oyunu</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      overflow: hidden;
+      background: #87ceeb;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #fff;
+      user-select: none;
+    }
+    #hud {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      padding: 12px 16px;
+      line-height: 1.55;
+      font-size: 14px;
+      min-width: 190px;
+    }
+    #controls {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: #fde047;
+    }
+    #washPrompt {
+      position: fixed;
+      top: 22%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(2, 132, 199, 0.9);
+      border: 2px solid #e0f2fe;
+      border-radius: 14px;
+      padding: 12px 24px;
+      font-size: 18px;
+      font-weight: 700;
+      display: none;
+      text-align: center;
+    }
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(22, 163, 74, 0.92);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      display: none;
+    }
+    #minimap {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 180px;
+      height: 180px;
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.35);
+      background: rgba(20, 35, 25, 0.85);
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div>Sürət: <strong id="speedVal">0</strong> km/saat</div>
+    <div>Kirlilik: <strong id="dirtVal">35</strong>%</div>
+    <div>Balans: <strong id="moneyVal">0</strong> AZN</div>
+    <div>Mövqe: <strong id="posVal">0, 0</strong></div>
+  </div>
+
+  <div id="washPrompt">AVTOYUMA ZONASI<br />[E] bas və ya aşağıdakı düyməyə toxun</div>
+  <div id="toast">Maşın tərtəmiz oldu! +50 AZN</div>
+
+  <canvas id="minimap" width="180" height="180"></canvas>
+
+  <div id="controls">
+    W/S: İrəli-Geri · A/D: Dön · E: Maşını Yu · M: Xəritəni Gizlət/Göstər
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const MAP_SIZE = 240;
+    const WASH_POS = new THREE.Vector3(24, 0, 24);
+
+    // Səhnə, kamera, renderer
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0x87ceeb, 90, 240);
+
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 450);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    // İşıqlandırma
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3b6e3c, 1.0);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff5e0, 1.2);
+    dirLight.position.set(60, 110, 40);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    // Torpaq
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(MAP_SIZE, MAP_SIZE),
+      new THREE.MeshStandardMaterial({ color: 0x3f8f46, roughness: 0.95 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Xaç şəkilli magistral yollar
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x33363d, roughness: 0.85 });
+    const roadNS = new THREE.Mesh(new THREE.BoxGeometry(14, 0.08, MAP_SIZE), roadMat);
+    roadNS.position.y = 0.04;
+    roadNS.receiveShadow = true;
+    scene.add(roadNS);
+
+    const roadEW = new THREE.Mesh(new THREE.BoxGeometry(MAP_SIZE, 0.08, 14), roadMat);
+    roadEW.position.y = 0.05;
+    roadEW.receiveShadow = true;
+    scene.add(roadEW);
+
+    // Sarı yol zolaqları
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+    for (let i = -110; i <= 110; i += 12) {
+      const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.04, 5), stripeMat);
+      s1.position.set(0, 0.1, i);
+      scene.add(s1);
+
+      const s2 = new THREE.Mesh(new THREE.BoxGeometry(5, 0.04, 0.4), stripeMat);
+      s2.position.set(i, 0.1, 0);
+      scene.add(s2);
+    }
+
+    // Avtoyuma zonası
+    const washPad = new THREE.Mesh(
+      new THREE.BoxGeometry(16, 0.14, 16),
+      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.55 })
+    );
+    washPad.position.set(WASH_POS.x, 0.08, WASH_POS.z);
+    scene.add(washPad);
+
+    const archMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
+    const pillarL = new THREE.Mesh(new THREE.BoxGeometry(1.2, 7, 14), archMat);
+    pillarL.position.set(WASH_POS.x - 7, 3.5, WASH_POS.z);
+    scene.add(pillarL);
+
+    const pillarR = new THREE.Mesh(new THREE.BoxGeometry(1.2, 7, 14), archMat);
+    pillarR.position.set(WASH_POS.x + 7, 3.5, WASH_POS.z);
+    scene.add(pillarR);
+
+    const archTop = new THREE.Mesh(
+      new THREE.BoxGeometry(15.4, 1.4, 14),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7 })
+    );
+    archTop.position.set(WASH_POS.x, 7.2, WASH_POS.z);
+    scene.add(archTop);
+
+    // Binalar
+    const buildingColors = [0x94a3b8, 0xd69e8a, 0x7fa0bf, 0xd6cca9];
+    for (let i = 0; i < 34; i++) {
+      const bx = (Math.random() - 0.5) * (MAP_SIZE - 36);
+      const bz = (Math.random() - 0.5) * (MAP_SIZE - 36);
+      if (Math.abs(bx) < 16 || Math.abs(bz) < 16) continue;
+      if (Math.hypot(bx - WASH_POS.x, bz - WASH_POS.z) < 20) continue;
+
+      const w = 8 + Math.random() * 10;
+      const d = 8 + Math.random() * 10;
+      const h = 10 + Math.random() * 24;
+      const b = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshStandardMaterial({ color: buildingColors[i % buildingColors.length] })
+      );
+      b.position.set(bx, h / 2, bz);
+      b.castShadow = true;
+      b.receiveShadow = true;
+      scene.add(b);
+    }
+
+    // Ağaclar
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4423 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x1f7a38 });
+    for (let i = 0; i < 70; i++) {
+      const tx = (Math.random() - 0.5) * (MAP_SIZE - 20);
+      const tz = (Math.random() - 0.5) * (MAP_SIZE - 20);
+      if (Math.abs(tx) < 12 || Math.abs(tz) < 12) continue;
+      if (Math.hypot(tx - WASH_POS.x, tz - WASH_POS.z) < 16) continue;
+
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 3.6, 6), trunkMat);
+      trunk.position.y = 1.8;
+      const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(2.4, 0), leafMat);
+      crown.position.y = 4.6;
+      tree.add(trunk, crown);
+      tree.position.set(tx, 0, tz);
+      scene.add(tree);
+    }
+
+    // Oyunçu maşını
+    const car = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.35, roughness: 0.35 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 4.4), bodyMat);
+    body.position.y = 0.95;
+    body.castShadow = true;
+    car.add(body);
+
+    const cabin = new THREE.Mesh(
+      new THREE.BoxGeometry(1.85, 0.72, 2.2),
+      new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.2, roughness: 0.15 })
+    );
+    cabin.position.set(0, 1.72, -0.2);
+    cabin.castShadow = true;
+    car.add(cabin);
+
+    const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.36, 12);
+    wheelGeo.rotateZ(Math.PI / 2);
+    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827 });
+    const wheelOffsets = [
+      [-1.15, 0.45, 1.35],
+      [1.15, 0.45, 1.35],
+      [-1.15, 0.45, -1.35],
+      [1.15, 0.45, -1.35],
+    ];
+    for (const [wx, wy, wz] of wheelOffsets) {
+      const w = new THREE.Mesh(wheelGeo, wheelMat);
+      w.position.set(wx, wy, wz);
+      car.add(w);
+    }
+    scene.add(car);
+
+    // Oyun vəziyyəti
+    const keys = {};
+    let speed = 0;
+    const maxSpeed = 42;
+    let dirtLevel = 35;
+    let money = 0;
+    let minimapVisible = true;
+    let toastTimer = 0;
+
+    const speedEl = document.getElementById('speedVal');
+    const dirtEl = document.getElementById('dirtVal');
+    const moneyEl = document.getElementById('moneyVal');
+    const posEl = document.getElementById('posVal');
+    const washPromptEl = document.getElementById('washPrompt');
+    const toastEl = document.getElementById('toast');
+    const minimapCanvas = document.getElementById('minimap');
+    const minimapCtx = minimapCanvas.getContext('2d');
+
+    function updateCarColor() {
+      const t = Math.min(1, Math.max(0, dirtLevel / 100));
+      const cleanColor = new THREE.Color(0xdc2626);
+      const dirtyColor = new THREE.Color(0x6e4b2b);
+      bodyMat.color.copy(cleanColor).lerp(dirtyColor, t);
+    }
+
+    function washCar() {
+      const dist = Math.hypot(car.position.x - WASH_POS.x, car.position.z - WASH_POS.z);
+      if (dist < 11 && dirtLevel > 1) {
+        dirtLevel = 0;
+        money += 50;
+        updateCarColor();
+        toastEl.style.display = 'block';
+        toastTimer = 2.4;
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (k === 'e') washCar();
+      if (k === 'm') {
+        minimapVisible = !minimapVisible;
+        minimapCanvas.style.display = minimapVisible ? 'block' : 'none';
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function drawMinimap() {
+      if (!minimapVisible) return;
+      const size = minimapCanvas.width;
+      minimapCtx.clearRect(0, 0, size, size);
+
+      // Yollar
+      minimapCtx.fillStyle = '#64748b';
+      minimapCtx.fillRect(size / 2 - 5, 0, 10, size);
+      minimapCtx.fillRect(0, size / 2 - 5, size, 10);
+
+      // Avtoyuma zonası
+      const wx = ((WASH_POS.x + MAP_SIZE / 2) / MAP_SIZE) * size;
+      const wz = ((WASH_POS.z + MAP_SIZE / 2) / MAP_SIZE) * size;
+      minimapCtx.fillStyle = '#38bdf8';
+      minimapCtx.fillRect(wx - 7, wz - 7, 14, 14);
+
+      // Maşın
+      const px = ((car.position.x + MAP_SIZE / 2) / MAP_SIZE) * size;
+      const pz = ((car.position.z + MAP_SIZE / 2) / MAP_SIZE) * size;
+      minimapCtx.fillStyle = '#ef4444';
+      minimapCtx.beginPath();
+      minimapCtx.arc(px, pz, 4.5, 0, Math.PI * 2);
+      minimapCtx.fill();
+    }
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (keys['w'] || keys['arrowup']) speed = Math.min(speed + 26 * dt, maxSpeed);
+      else if (keys['s'] || keys['arrowdown']) speed = Math.max(speed - 30 * dt, -16);
+      else speed *= Math.pow(0.18, dt);
+
+      if (Math.abs(speed) > 0.4) {
+        const dir = speed >= 0 ? 1 : -1;
+        if (keys['a'] || keys['arrowleft']) car.rotation.y += 1.65 * dt * dir;
+        if (keys['d'] || keys['arrowright']) car.rotation.y -= 1.65 * dt * dir;
+      }
+
+      const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), car.rotation.y);
+      car.position.addScaledVector(forward, speed * dt);
+
+      const limit = MAP_SIZE / 2 - 4;
+      car.position.x = Math.max(-limit, Math.min(limit, car.position.x));
+      car.position.z = Math.max(-limit, Math.min(limit, car.position.z));
+
+      const onRoad = Math.abs(car.position.x) < 7 || Math.abs(car.position.z) < 7;
+      if (!onRoad && Math.abs(speed) > 2) {
+        dirtLevel = Math.min(100, dirtLevel + 5 * dt);
+      }
+      updateCarColor();
+
+      const distToWash = Math.hypot(car.position.x - WASH_POS.x, car.position.z - WASH_POS.z);
+      washPromptEl.style.display = distToWash < 11 && dirtLevel > 1 ? 'block' : 'none';
+
+      // Kamera izləmə
+      const camOffset = new THREE.Vector3(0, 6.5, -13).applyAxisAngle(new THREE.Vector3(0, 1, 0), car.rotation.y);
+      const desiredCamPos = car.position.clone().add(camOffset);
+      camera.position.lerp(desiredCamPos, Math.min(1, 6 * dt));
+      camera.lookAt(car.position.x, car.position.y + 1.5, car.position.z);
+
+      if (toastTimer > 0) {
+        toastTimer -= dt;
+        if (toastTimer <= 0) toastEl.style.display = 'none';
+      }
+
+      speedEl.textContent = Math.abs(Math.round(speed * 3));
+      dirtEl.textContent = Math.round(dirtLevel);
+      moneyEl.textContent = money;
+      posEl.textContent = `${Math.round(car.position.x)}, ${Math.round(car.position.z)}`;
+
+      drawMinimap();
+      renderer.render(scene, camera);
+    }
+
+    updateCarColor();
+    animate();
+  </script>
+</body>
+</html>
