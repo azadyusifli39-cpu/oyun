@@ -3,21 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Avtomexanik — Yuma Dükanı</title>
+<title>Avtomexanik — Mini GTA 5 Yuma Dükanı</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#111;user-select:none}
   canvas{display:block;touch-action:none}
-  #hud{position:absolute;top:10px;left:10px;color:#fff;background:rgba(0,0,0,.6);padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.7;min-width:250px}
-  .bar{width:150px;height:10px;background:#333;border-radius:5px;overflow:hidden;display:inline-block;vertical-align:middle}
+  #hud{position:absolute;top:10px;left:10px;color:#fff;background:rgba(10,14,22,.72);backdrop-filter:blur(4px);padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.65;min-width:265px;border:1px solid rgba(255,255,255,.12)}
+  .bar{width:140px;height:9px;background:#2b303a;border-radius:5px;overflow:hidden;display:inline-block;vertical-align:middle}
   .bar>div{height:100%;transition:width .1s}
-  #prompt{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.65);padding:8px 14px;border-radius:8px;display:none;white-space:nowrap}
-  #msg{position:absolute;top:16%;left:50%;transform:translateX(-50%);color:#fff;font-size:22px;font-weight:bold;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .4s;white-space:nowrap}
-  #shop{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(20,20,30,.96);color:#fff;padding:18px;border-radius:12px;width:320px;display:none;border:2px solid #ff9800}
+  #wanted{color:#ffd54f;font-weight:bold;letter-spacing:2px}
+  #missionBox{position:absolute;top:10px;right:215px;color:#fff;background:rgba(15,23,42,.78);padding:10px 14px;border-radius:10px;font-size:13px;max-width:260px;border:1px solid rgba(56,189,248,.35)}
+  #radar{position:absolute;top:10px;right:10px;width:190px;height:190px;border-radius:12px;background:rgba(12,18,26,.85);border:2px solid rgba(255,255,255,.25)}
+  #prompt{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.75);padding:8px 16px;border-radius:8px;display:none;white-space:nowrap;font-size:14px;border:1px solid rgba(255,152,0,.5)}
+  #msg{position:absolute;top:15%;left:50%;transform:translateX(-50%);color:#fff;font-size:21px;font-weight:bold;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .35s;white-space:nowrap;pointer-events:none}
+  #shop{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,22,32,.97);color:#fff;padding:18px;border-radius:12px;width:335px;display:none;border:2px solid #ff9800;z-index:20}
   #shop h2{margin:0 0 10px}
   .item{display:flex;justify-content:space-between;align-items:center;margin:10px 0;font-size:14px}
-  button{padding:6px 10px;border:0;border-radius:6px;cursor:pointer;background:#ff9800;font-weight:bold}
-  button:disabled{background:#555;color:#aaa;cursor:default}
-  #help{position:absolute;bottom:10px;left:10px;right:10px;color:#fff;font-size:12px;opacity:.85;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:6px}
+  button{padding:6px 10px;border:0;border-radius:6px;cursor:pointer;background:#ff9800;color:#111;font-weight:bold}
+  button:disabled{background:#475569;color:#cbd5e1;cursor:default}
+  #help{position:absolute;bottom:10px;left:10px;right:10px;color:#fff;font-size:12px;opacity:.9;background:rgba(0,0,0,.6);padding:6px 10px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:22px;text-shadow:0 0 3px #000;pointer-events:none}
   #touch{position:absolute;right:10px;bottom:70px;display:none;grid-template-columns:repeat(3,52px);gap:6px}
   #touch button{height:52px;touch-action:none}
@@ -25,43 +28,69 @@
 </head>
 <body>
 <div id="hud">
-  <div>💰 Pul: <b id="money">0</b> AZN</div>
+  <div>💰 Pul: <b id="money">150</b> AZN · ⭐ <span id="wanted">☆☆☆☆☆</span></div>
+  <div>❤️ Can: <span class="bar"><div id="hpBar" style="background:#ef4444;width:100%"></div></span> <span id="hpTxt">100</span></div>
   <div>💧 Su: <span class="bar"><div id="waterBar" style="background:#29b6f6"></div></span> <span id="waterTxt"></span></div>
-  <div>🔧 Təzyiq səviyyəsi: <b id="lvl">1</b></div>
-  <div>🚗 Gözləyən müştəri: <b id="clients">0</b></div>
-  <div>🚙 Sizin maşın təmizliyi: <b id="myClean">0%</b></div>
+  <div>⚡ Nitro: <span class="bar"><div id="nitroBar" style="background:#a855f7;width:100%"></div></span></div>
+  <div>🔧 Təzyiq: <b id="lvl">1</b> · 🚗 Müştəri: <b id="clients">0</b> · 🚙 Təmizlik: <b id="myClean">0%</b></div>
 </div>
+<div id="missionBox">
+  <div><b>🎯 Missiya</b></div>
+  <div id="missionTxt">Yeni missiya üçün [Q] bas</div>
+</div>
+<canvas id="radar" width="190" height="190"></canvas>
 <div id="prompt"></div>
 <div id="msg"></div>
-<div id="shop"><h2>🏪 Mağaza</h2><div id="shopList"></div><br><button id="closeShop">Bağla</button></div>
+<div id="shop"><h2>🏪 Avto Ləvazimat &amp; Tüninq</h2><div id="shopList"></div><br><button id="closeShop">Bağla</button></div>
 <div id="cross">+</div>
 <div id="touch"><button data-k="KeyW" style="grid-area:1/2">▲</button><button data-k="KeyE" style="grid-area:1/3">E</button><button data-k="KeyA" style="grid-area:2/1">◀</button><button data-k="KeyS" style="grid-area:2/2">▼</button><button data-k="KeyD" style="grid-area:2/3">▶</button></div>
-<div id="help">Klik: baxışı kilidlə · Siçan: ətrafa bax · WASD: yeri (Shift: qaç) · Sol düyməni basıb saxla: su vur · E: maşına min / düş · Esc: siçanı burax</div>
+<div id="help">Klik: baxış · WASD: hərəkət · Shift: qaç/nitro · Sol klik: su vur · E: maşına min/düş · Q: missiya · F: fara · H: siqnal · T: vaxt (gündüz/gecə)</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+// ---------- Web Audio sintezator (siqnal, su, mükafat) ----------
+let audioCtx = null;
+function beep(freq = 520, dur = 0.08, type = 'sine', vol = 0.06) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.value = vol;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+
 // ---------- Sabitlər və təkmilləşdirmələr ----------
+const WORLD_HALF = 58;
 const TAP = { x: -11, z: -6 };
 const STORE = { x: 14, z: -8 };
 const BAY_X = [-4, 4];
 const UPG = [
-  { key: 'press', name: 'Yüksək təzyiqli aparat', costs: [200, 450, 900], vals: [.35, .55, .8, 1.1] },
+  { key: 'press', name: 'Yüksək təzyiqli aparat', costs: [200, 450, 900], vals: [.38, .58, .85, 1.15] },
   { key: 'tank',  name: 'Böyük su çəni',          costs: [150, 350, 700], vals: [100, 200, 320, 500] },
-  { key: 'motor', name: 'Güclü mühərrik (sürət)', costs: [200, 400, 800], vals: [.10, .14, .18, .23] },
+  { key: 'motor', name: 'Güclü mühərrik (sürət)', costs: [200, 400, 800], vals: [.14, .20, .26, .34] },
   { key: 'pay',   name: 'Kassa bonusu',           costs: [250, 500, 1000], vals: [0, .15, .3, .5] },
 ];
 const lvl = { press: 0, tank: 0, motor: 0, pay: 0 };
 const val = k => UPG.find(u => u.key === k).vals[lvl[k]];
 
 let money = 150;
+let hp = 100;
+let nitro = 100;
+let wanted = 0;
+let wantedDecay = 0;
 let waterMax = val('tank');
 let water = waterMax;
+let isNight = false;
 
 // ---------- Səhnə ----------
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xaed4ee);
-scene.fog = new THREE.Fog(0xaed4ee, 40, 120);
-const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, .05, 200);
+scene.fog = new THREE.Fog(0xaed4ee, 45, 135);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, .05, 240);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -69,15 +98,24 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x665544, .75));
-const sun = new THREE.DirectionalLight(0xfff1d6, .9);
-sun.position.set(15, 30, 12);
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0x555544, .78);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1d6, .95);
+sun.position.set(22, 38, 18);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 const sc = sun.shadow.camera;
-sc.left = sc.bottom = -40; sc.right = sc.top = 40; sc.far = 90;
+sc.left = sc.bottom = -55; sc.right = sc.top = 55; sc.far = 120;
 sun.shadow.bias = -.0005;
 scene.add(sun);
+
+const headLight = new THREE.SpotLight(0xfff8dc, 0, 38, Math.PI / 5, 0.5);
+headLight.position.set(0, 1.1, 1.8);
+const headTarget = new THREE.Object3D();
+headTarget.position.set(0, 0.4, 18);
+scene.add(headTarget);
+headLight.target = headTarget;
 
 const lam = c => new THREE.MeshLambertMaterial({ color: c });
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -109,22 +147,30 @@ function sign(text, w, h, bg, x, y, z, ry = 0, parent = scene) {
   m.position.set(x, y, z); m.rotation.y = ry; parent.add(m);
 }
 
-// Asfalt və yol
+// Asfalt və şəhər yolları (kvartal şəbəkəsi)
 const asphalt = canvasTex(256, 256, g => {
-  g.fillStyle = '#77736c'; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = '#6d6b66'; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 6000; i++) {
-    const v = 85 + Math.random() * 60 | 0;
+    const v = 82 + Math.random() * 58 | 0;
     g.fillStyle = `rgb(${v},${v},${v - 6})`;
     g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
   }
 });
 asphalt.wrapS = asphalt.wrapT = THREE.RepeatWrapping;
-asphalt.repeat.set(20, 20);
-const floor = add(new THREE.PlaneGeometry(90, 90), new THREE.MeshLambertMaterial({ map: asphalt }), 0, 0, 0);
+asphalt.repeat.set(32, 32);
+const floor = add(new THREE.PlaneGeometry(WORLD_HALF * 2.4, WORLD_HALF * 2.4), new THREE.MeshLambertMaterial({ map: asphalt }), 0, 0, 0);
 floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
-box(70, .02, 6, 0x3d3d3f, 0, .005, 14);
-for (let x = -32; x < 34; x += 5) box(2, .01, .15, 0xeeeeee, x, .025, 14);
-box(70, .12, 2.5, 0xb8b0a2, 0, .06, 18.5);
+
+const ROADS_Z = [-32, 14, 42];
+const ROADS_X = [-36, 0, 36];
+ROADS_Z.forEach(z => {
+  box(WORLD_HALF * 2.1, .02, 7.5, 0x3a3d42, 0, .005, z);
+  for (let x = -52; x <= 52; x += 6) box(2.4, .01, .16, 0xfacc15, x, .025, z);
+});
+ROADS_X.forEach(x => {
+  box(7.5, .02, WORLD_HALF * 2.1, 0x3a3d42, x, .006, 0);
+  for (let z = -52; z <= 52; z += 6) box(.16, .01, 2.4, 0xfacc15, x, .025, z);
+});
 
 // Yuma yeri, qaraj divarı, su kranı, mağaza
 BAY_X.forEach(x => {
@@ -143,96 +189,43 @@ box(1.2, 2.3, .06, 0x4a2f1d, STORE.x, 1.15, STORE.z + 2.52);
 [-2, 2].forEach(d => box(1.3, 1.2, .06, 0x2f4b63, STORE.x + d, 1.6, STORE.z + 2.52));
 sign('AVTO LƏVAZİMAT', 5, .7, '#ff9800', STORE.x, 2.95, STORE.z + 2.56);
 
-// Binalar
+// Binalar (kvartallara səliqəli yerləşdirmə + toqquşma qutuları)
+const colliders = [
+  { minX: STORE.x - 3.2, maxX: STORE.x + 3.2, minZ: STORE.z - 2.7, maxZ: STORE.z + 2.7 },
+  { minX: -6.8, maxX: 6.8, minZ: -4.45, maxZ: -3.95 },
+];
 function facade(base) {
   return canvasTex(512, 512, g => {
     g.fillStyle = base; g.fillRect(0, 0, 512, 512);
     for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) {
       const x = c * 85 + 20, y = r * 102 + 20;
       g.fillStyle = '#efe6d2'; g.fillRect(x - 5, y - 5, 56, 70);
-      g.fillStyle = Math.random() < .2 ? '#ffd98a' : '#3b4c5e'; g.fillRect(x, y, 46, 60);
+      g.fillStyle = Math.random() < .25 ? '#ffd98a' : '#3b4c5e'; g.fillRect(x, y, 46, 60);
       g.fillStyle = '#efe6d2'; g.fillRect(x + 22, y, 3, 60);
-      if (Math.random() < .4) {
-        g.fillStyle = '#4a4a4a'; g.fillRect(x - 10, y + 45, 66, 4);
-        for (let i = 0; i < 10; i++) g.fillRect(x - 10 + i * 7, y + 45, 2, 24);
-      }
     }
   });
 }
-[[-14, -21, 18, 8, 15, '#cdb58d'], [7, -22, 20, 8, 15, '#c4a57f'], [-29, 0, 8, 24, 15, '#bfae92'],
- [29, 2, 8, 22, 12, '#d1bd9b'], [-13, 36, 20, 8, 12, '#b9a286'], [13, 36, 22, 8, 15, '#cbb493']].forEach(([x, z, w, d, h, col]) => {
+const blocks = [
+  [-18, -18, 16, 12, 16, '#cdb58d'], [18, -18, 16, 12, 19, '#c4a57f'],
+  [-18, 28, 16, 11, 14, '#bfae92'], [18, 28, 16, 11, 21, '#d1bd9b'],
+  [-50, -14, 13, 16, 18, '#b9a286'], [50, -14, 13, 16, 22, '#cbb493'],
+  [-50, 28, 13, 14, 15, '#c2b097'], [50, 28, 13, 14, 17, '#b59d84'],
+];
+blocks.forEach(([x, z, w, d, h, col]) => {
   const side = new THREE.MeshLambertMaterial({ map: facade(col) });
-  const top = lam(0x6a5a4a);
+  const top = lam(0x5e5348);
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, top, top, side, side]);
   m.position.set(x, h / 2, z); scene.add(m);
+  colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
 });
 
 // Ağaclar
 const leaf = new THREE.MeshLambertMaterial({ color: 0x47803a, flatShading: true });
-[[-19, -12], [-8, -12], [4, -13], [21, -13], [-21, 9], [21, 9], [-9, 19], [9, 19]].forEach(([x, z]) => {
+[[-19, -12], [21, -13], [-21, 9], [21, 9], [-12, 20], [12, 20], [-28, 19], [28, 19]].forEach(([x, z]) => {
   cyl(.16, .26, 2.6, 0x6b4a2f, x, 1.3, z);
   [[0, 3.3, 0, 1.3], [.8, 2.8, .3, .9], [-.7, 2.9, -.4, 1]].forEach(([a, b, c, r]) =>
     add(new THREE.IcosahedronGeometry(r, 1), leaf, x + a, b, z + c));
 });
-
-// Adamlar
-function person(x, z, ry, shirt, pants, sit = false) {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
-  const legs = [-.13, .13].map(s => {
-    if (sit) {
-      box(.18, .18, .5, pants, s, .58, .2, g);
-      box(.16, .55, .16, pants, s, .28, .42, g);
-      return null;
-    }
-    const p = new THREE.Group(); p.position.set(s, .85, 0); g.add(p);
-    cyl(.1, .075, .82, pants, 0, -.41, 0, p);
-    box(.16, .09, .28, 0x222222, 0, -.8, .05, p);
-    return p;
-  });
-  const h = sit ? -.25 : 0;
-  cyl(.25, .2, .66, shirt, 0, 1.18 + h, 0, g);
-  [-.3, .3].forEach(s => { cyl(.065, .05, .6, shirt, s, 1.18 + h, 0, g); ball(.055, 0xe0ac86, s, .84 + h, 0, g); });
-  ball(.17, 0xe0ac86, 0, 1.69 + h, 0, g);
-  ball(.175, 0x2b1d12, 0, 1.74 + h, -.035, g);
-  [-.06, .06].forEach(s => ball(.018, 0x111111, s, 1.72 + h, .16, g));
-  box(.12, .025, .02, 0x2b1d12, 0, 1.64 + h, .165, g);
-  return { g, legs };
-}
-
-// Nərd oynayan qonşular
-const NX = -16, NZ = -4;
-box(1, .06, .8, 0x8b5a2b, NX, .78, NZ);
-cyl(.07, .07, .75, 0x5a3a1a, NX, .38, NZ);
-box(.6, .04, .42, 0x4a2309, NX, .83, NZ);
-[-.1, .1].forEach(d => box(.06, .06, .06, 0xffffff, NX + d, .88, NZ));
-[-.4, .4].forEach(d => cyl(.035, .025, .09, 0xb5651d, NX + d, .86, NZ + .2));
-[-.9, .9].forEach(d => box(1.4, .1, .45, 0x7a4b22, NX, .45, NZ + d));
-person(NX, NZ - .9, 0, 0x546e7a, 0x37474f, true);
-person(NX, NZ + .9, Math.PI, 0x8d6e63, 0x263238, true);
-
-// Paltar ipi
-[-21, -14].forEach(x => cyl(.06, .06, 2.4, 0x666666, x, 1.2, 3));
-box(7, .02, .02, 0x222222, -17.5, 2.3, 3);
-[0xffffff, 0xc62828, 0x1565c0, 0xf9a825, 0xeeeeee].forEach((c, i) => box(.8, rnd(.6, 1), .03, c, -20 + i * 1.25, 1.85, 3));
-
-// Səkidə gəzənlər
-const walkers = [
-  { p: person(-15, 18, Math.PI / 2, 0x2e7d32, 0x333333), d: 1 },
-  { p: person(12, 19, -Math.PI / 2, 0xad1457, 0x222244), d: -1 },
-];
-function updateNeighbors(dt, now) {
-  walkers.forEach(w => {
-    const g = w.p.g;
-    g.position.x += w.d * 1.1 * dt;
-    if (g.position.x > 23) w.d = -1;
-    if (g.position.x < -23) w.d = 1;
-    g.rotation.y = w.d * Math.PI / 2;
-    const a = Math.sin(now * .005) * .5;
-    w.p.legs[0].rotation.x = a;
-    w.p.legs[1].rotation.x = -a;
-  });
-}
 
 // ---------- Maşın yaradıcısı ----------
 const dirtyC = new THREE.Color(0x7a6a55);
@@ -255,18 +248,15 @@ function extrude(points, width, mat, parent) {
   return m;
 }
 
-function makeCar(color, plate = '10 AA 010') {
+function makeCar(color, plate = '10 AA 010', isPolice = false, dirty = true) {
   const g = new THREE.Group();
   scene.add(g);
-  const paint = new THREE.MeshStandardMaterial({ color: dirtyC.clone(), roughness: .7, metalness: .35 });
+  const baseCol = dirty ? dirtyC.clone() : new THREE.Color(color);
+  const paint = new THREE.MeshStandardMaterial({ color: baseCol, roughness: dirty ? .7 : .25, metalness: .35 });
   const body = extrude([[-2.1, .42], [-2.1, .92], [-1.4, 1.02], [.95, .98], [1.95, .82], [2.1, .62], [2.08, .42]], 1.7, paint, g);
   const glass = extrude([[-1.4, 1.02], [-.85, 1.44], [.3, 1.44], [1.05, .99]], 1.46, glassMat, g);
   const roof = box(1.2, .08, 1.56, paint, -.28, 1.52, 0, g);
   [-.8, .8].forEach(z => box(.09, .48, .04, paint, -.25, 1.26, z, g));
-  // Salon: döşəmə, panel, sükan
-  box(1.9, .02, 1.45, 0x2a2a2a, -.3, 1.1, 0, g);
-  box(.3, .1, 1.45, 0x1c1c1c, .78, 1.09, 0, g);
-  add(new THREE.TorusGeometry(.17, .025, 8, 24), tireMat, .55, 1.15, -.35, g).rotation.y = Math.PI / 2;
   [[-1.35, .89], [-1.35, -.89], [1.35, .89], [1.35, -.89]].forEach(([x, z]) => {
     cyl(.36, .36, .24, tireMat, x, .36, z, g, 24).rotation.x = Math.PI / 2;
     cyl(.22, .22, .26, rimMat, x, .36, z, g, 10).rotation.x = Math.PI / 2;
@@ -275,35 +265,40 @@ function makeCar(color, plate = '10 AA 010') {
     box(.14, .18, 1.8, 0x222222, s * 2.14, .45, 0, g);
     sign(plate, .6, .15, '#ffffff', s * 2.22, .47, 0, s * Math.PI / 2, g);
   });
-  [-.55, .55].forEach(z => {
-    box(.06, .14, .36, new THREE.MeshBasicMaterial({ color: 0xfff6c8 }), 2.17, .68, z, g);
-    box(.06, .14, .36, new THREE.MeshBasicMaterial({ color: 0xc81e1e }), -2.17, .8, z, g);
-  });
-  [-.98, .98].forEach(z => box(.1, .14, .24, paint, .95, 1.14, z, g));
+  let sirenR = null, sirenB = null;
+  if (isPolice) {
+    sirenR = box(.25, .16, .6, new THREE.MeshBasicMaterial({ color: 0xff1744 }), -.25, 1.63, 0, g);
+    sirenB = box(.25, .16, .6, new THREE.MeshBasicMaterial({ color: 0x2979ff }), .25, 1.63, 0, g);
+  }
 
-  // Palçıq ləkələri: şüalarla kuzovun səthinə yapışdırılır
-  g.updateMatrixWorld(true);
   const dirtGroup = new THREE.Group();
   g.add(dirtGroup);
   const dirts = [];
-  const rc = new THREE.Raycaster(), o = new THREE.Vector3(), d = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
-  for (let i = 0; i < 2000 && dirts.length < 260; i++) {
-    const k = Math.floor(Math.random() * 5), s = Math.random() < .5 ? 1 : -1;
-    if (k < 2) { o.set(rnd(-2.1, 2.1), rnd(.45, 1.45), s * 3); d.set(0, 0, -s); }
-    else if (k < 4) { o.set(rnd(-2.1, 2.1), 3, rnd(-.85, .85)); d.set(0, -1, 0); }
-    else { o.set(s * 4, rnd(.55, .95), rnd(-.85, .85)); d.set(-s, 0, 0); }
-    rc.set(o, d);
-    const h = rc.intersectObjects([body, glass, roof])[0];
-    if (!h) continue;
-    const m = new THREE.Mesh(dirtGeo, dirtMat);
-    m.position.copy(h.point).addScaledVector(h.face.normal, .015);
-    m.quaternion.setFromUnitVectors(Z, h.face.normal);
-    m.rotateZ(rnd(0, 6));
-    m.scale.set(rnd(.5, 1.4), rnd(.4, 1), 1);
-    dirtGroup.add(m);
-    dirts.push(m);
+  if (dirty) {
+    g.updateMatrixWorld(true);
+    const rc = new THREE.Raycaster(), o = new THREE.Vector3(), d = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+    for (let i = 0; i < 1200 && dirts.length < 180; i++) {
+      const k = Math.floor(Math.random() * 5), s = Math.random() < .5 ? 1 : -1;
+      if (k < 2) { o.set(rnd(-2.1, 2.1), rnd(.45, 1.45), s * 3); d.set(0, 0, -s); }
+      else if (k < 4) { o.set(rnd(-2.1, 2.1), 3, rnd(-.85, .85)); d.set(0, -1, 0); }
+      else { o.set(s * 4, rnd(.55, .95), rnd(-.85, .85)); d.set(-s, 0, 0); }
+      rc.set(o, d);
+      const h = rc.intersectObjects([body, glass, roof])[0];
+      if (!h) continue;
+      const m = new THREE.Mesh(dirtGeo, dirtMat);
+      m.position.copy(h.point).addScaledVector(h.face.normal, .015);
+      m.quaternion.setFromUnitVectors(Z, h.face.normal);
+      m.rotateZ(rnd(0, 6));
+      m.scale.set(rnd(.5, 1.4), rnd(.4, 1), 1);
+      dirtGroup.add(m);
+      dirts.push(m);
+    }
   }
-  const car = { g, paint, dirtGroup, dirts, total: dirts.length || 1, paintTarget: new THREE.Color(color), client: false, leaving: false, timer: 0, speed: 0, bay: -1 };
+  const car = {
+    g, paint, dirtGroup, dirts, total: dirts.length || 1,
+    paintTarget: new THREE.Color(color), client: false, leaving: false,
+    timer: 0, speed: 0, bay: -1, isPolice, sirenR, sirenB, traffic: false, dir: 1
+  };
   [body, glass, roof].forEach(m => { m.userData.car = car; carBodies.push(m); });
   carList.push(car);
   return car;
@@ -316,10 +311,51 @@ function updatePaint(c) {
   c.paint.roughness = .7 - .5 * p;
 }
 
-// Öz maşın (çirkli, başlanğıcda sürülə bilən)
-const myCar = makeCar(0x1e88e5);
-myCar.g.position.set(-11, 0, 6);
-myCar.g.rotation.y = 0;
+// Öz maşın
+let activeCar = makeCar(0x1e88e5, '10 AA 010', false, true);
+activeCar.g.position.set(-11, 0, 6);
+const myCar = activeCar;
+
+// Trafik və polis maşınları
+const TRAFFIC_COLORS = [0xe53935, 0x43a047, 0xfdd835, 0x8e24aa, 0xf1f5f9, 0x334155];
+for (let i = 0; i < 6; i++) {
+  const c = makeCar(TRAFFIC_COLORS[i % TRAFFIC_COLORS.length], '99 GT ' + (200 + i * 37), false, i % 2 === 0);
+  c.traffic = true;
+  c.g.position.set(-45 + i * 18, 0, i % 2 === 0 ? 14 : -32);
+  c.g.rotation.y = i % 2 === 0 ? 0 : Math.PI;
+  c.speed = 0.14;
+}
+const policeCars = [];
+for (let i = 0; i < 3; i++) {
+  const p = makeCar(0x0f172a, 'YP ' + (101 + i), true, false);
+  p.g.position.set(36, 0, -40 + i * 26);
+  p.g.rotation.y = Math.PI / 2;
+  policeCars.push(p);
+}
+
+// ---------- Missiyalar (Mini GTA 5) ----------
+let mission = null;
+const markerMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: .45, side: THREE.DoubleSide });
+const marker = new THREE.Mesh(new THREE.RingGeometry(2.8, 3.6, 28), markerMat);
+marker.rotation.x = -Math.PI / 2;
+marker.position.y = 0.08;
+marker.visible = false;
+scene.add(marker);
+
+function startMission() {
+  if (mission) return;
+  const targets = [
+    { name: 'Sahil Kəsişməsi', x: -36, z: 42, reward: 140 },
+    { name: 'Şərq Prospekti', x: 36, z: -32, reward: 160 },
+    { name: 'Mərkəz Dairəsi', x: 36, z: 14, reward: 120 },
+  ];
+  const t = targets[Math.floor(Math.random() * targets.length)];
+  mission = { ...t, timeLeft: 42 };
+  marker.position.set(t.x, 0.08, t.z);
+  marker.visible = true;
+  beep(660, 0.12);
+  showMsg(`🎯 Missiya: ${t.name}-ə çat!`);
+}
 
 // ---------- Birinci şəxs: əl və su tapançası ----------
 const player = new THREE.Object3D();
@@ -329,94 +365,70 @@ gun.position.set(.26, -.24, -.55);
 camera.add(gun);
 box(.07, .09, .32, 0xffb300, 0, 0, 0, gun);
 cyl(.018, .018, .4, 0x333333, 0, .01, -.34, gun).rotation.x = Math.PI / 2;
-box(.05, .14, .07, 0x222222, 0, -.09, .08, gun);
-box(.09, .08, .1, 0xe0ac86, 0, -.1, .09, gun);
-box(.11, .11, .4, 0x1565c0, .04, -.15, .33, gun);
 const nozzle = new THREE.Object3D();
 nozzle.position.set(0, .01, -.55);
 gun.add(nozzle);
 
 // ---------- Müştəri maşınları ----------
 const bays = [null, null];
-let spawnT = 8;
-const COLORS = [0xe53935, 0x43a047, 0xfdd835, 0x8e24aa, 0xffffff, 0x263238];
-
+let spawnT = 6;
 const NEIGHBORS = ['Rəşad müəllim', 'Samirə xala', 'Elvin', 'Kamran dayı', 'Nigar xanım'];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function spawnClient() {
   const idx = bays.indexOf(null);
   if (idx === -1) return;
-  const c = makeCar(pick(COLORS), '90 KL ' + Math.floor(rnd(100, 999)));
+  const c = makeCar(pick(TRAFFIC_COLORS), '90 KL ' + Math.floor(rnd(100, 999)), false, true);
   c.g.position.set(BAY_X[idx], 0, 26);
   c.g.rotation.y = Math.PI / 2;
-  c.arriving = true;
-  c.client = true;
-  c.bay = idx;
-  c.who = pick(NEIGHBORS);
+  c.arriving = true; c.client = true; c.bay = idx; c.who = pick(NEIGHBORS);
   bays[idx] = c;
 }
-
 function leave(c) {
-  c.client = false;
-  c.leaving = true;
+  c.client = false; c.leaving = true;
   carBodies.splice(0, carBodies.length, ...carBodies.filter(o => o.userData.car !== c));
   if (c.bay >= 0) bays[c.bay] = null;
 }
-
 function payClient(c) {
-  const pay = Math.round(60 * (1 + val('pay')));
+  const pay = Math.round(70 * (1 + val('pay')));
   money += pay;
+  wanted = Math.max(0, wanted - 1);
+  beep(880, 0.14);
   showMsg(`+${pay} AZN! Təmiz maşın 🚗✨`);
   leave(c);
 }
 
 // ---------- Su və yuma ----------
 const parts = [];
-const partGeo = new THREE.SphereGeometry(.022, 5, 4);
+const partGeo = new THREE.SphereGeometry(.025, 5, 4);
 function spawnPart(p, color, v, life, size = 1) {
-  const m = new THREE.Mesh(partGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .8 }));
-  m.position.copy(p);
-  m.scale.setScalar(size);
-  scene.add(m);
+  const m = new THREE.Mesh(partGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .82 }));
+  m.position.copy(p); m.scale.setScalar(size); scene.add(m);
   parts.push({ m, v, life });
 }
 function updateParts(dt) {
   for (let i = parts.length - 1; i >= 0; i--) {
-    const q = parts[i];
-    q.life -= dt;
-    q.v.y -= 6 * dt;
-    q.m.position.addScaledVector(q.v, dt);
-    if (q.life <= 0) {
-      scene.remove(q.m);
-      q.m.material.dispose();
-      parts.splice(i, 1);
-    }
+    const q = parts[i]; q.life -= dt; q.v.y -= 6 * dt; q.m.position.addScaledVector(q.v, dt);
+    if (q.life <= 0) { scene.remove(q.m); q.m.material.dispose(); parts.splice(i, 1); }
   }
 }
 
-const ray = new THREE.Raycaster();
-const center = new THREE.Vector2(0, 0);
+const ray = new THREE.Raycaster(), center = new THREE.Vector2(0, 0);
 let holding = false;
-
 function sprayAt(c, p, r) {
   const tmp = new THREE.Vector3();
   for (let i = c.dirts.length - 1; i >= 0; i--) {
     c.dirts[i].getWorldPosition(tmp);
-    if (tmp.distanceTo(p) < r) {
-      c.dirtGroup.remove(c.dirts[i]);
-      c.dirts.splice(i, 1);
-    }
+    if (tmp.distanceTo(p) < r) { c.dirtGroup.remove(c.dirts[i]); c.dirts.splice(i, 1); }
   }
   updatePaint(c);
 }
-
 function updateSpray(dt) {
   if (!holding || inCar || water <= 0) return;
-  water = Math.max(0, water - dt * 6);
+  water = Math.max(0, water - dt * 5.5);
   camera.updateMatrixWorld(true);
   ray.setFromCamera(center, camera);
   let hit = ray.intersectObjects(carBodies, false)[0];
-  if (hit && hit.distance > 7) hit = null;
+  if (hit && hit.distance > 7.5) hit = null;
   const end = hit ? hit.point : ray.ray.at(5, new THREE.Vector3());
   const from = nozzle.getWorldPosition(new THREE.Vector3());
   for (let i = 0; i < 3; i++) {
@@ -431,36 +443,46 @@ function updateSpray(dt) {
   if (c.client && cleanPct(c) >= .95) payClient(c);
 }
 
-// ---------- Sürüş və gəzinti ----------
+// ---------- Sürüş, oğurluq və gəzinti ----------
 let inCar = false;
 const keys = {};
-
 let yaw = 0, pitch = -.12;
 
 function blocked(x, z, pad) {
-  const store = x > STORE.x - 3 - pad && x < STORE.x + 3 + pad && z > STORE.z - 2.5 - pad && z < STORE.z + 2.5 + pad;
-  const wall = Math.abs(x) < 6.5 + pad && Math.abs(z + 4.2) < .15 + pad;
-  return store || wall;
+  return colliders.some(b => x > b.minX - pad && x < b.maxX + pad && z > b.minZ - pad && z < b.maxZ + pad);
 }
-function hitsCar(x, z) {
-  return carList.some(c => {
-    const dx = x - c.g.position.x, dz = z - c.g.position.z, r = c.g.rotation.y;
-    return Math.abs(dx * Math.cos(r) - dz * Math.sin(r)) < 2.45 && Math.abs(dx * Math.sin(r) + dz * Math.cos(r)) < 1.25;
-  });
-}
-
-function interact() {
-  const r = myCar.g.rotation.y;
-  if (inCar) {
-    inCar = false;
-    player.position.set(myCar.g.position.x - Math.sin(r) * 1.8, 0, myCar.g.position.z - Math.cos(r) * 1.8);
-    yaw = r - Math.PI / 2;
-    myCar.speed = 0;
-  } else if (Math.hypot(player.position.x - myCar.g.position.x, player.position.z - myCar.g.position.z) < 3.5) {
-    inCar = true;
-    yaw = 0;
-    pitch = -.12;
+function nearestCar(pos, maxDist = 4.2) {
+  let best = null, bd = maxDist;
+  for (const c of carList) {
+    if (c.leaving || c.arriving) continue;
+    const d = Math.hypot(pos.x - c.g.position.x, pos.z - c.g.position.z);
+    if (d < bd) { bd = d; best = c; }
   }
+  return best;
+}
+function interact() {
+  if (inCar) {
+    const r = activeCar.g.rotation.y;
+    inCar = false;
+    activeCar.g.remove(headLight);
+    player.position.set(activeCar.g.position.x - Math.sin(r) * 2.2, 0, activeCar.g.position.z - Math.cos(r) * 2.2);
+    yaw = r - Math.PI / 2;
+    activeCar.speed = 0;
+    return;
+  }
+  const target = nearestCar(player.position, 4.4);
+  if (!target) return;
+  if (target !== myCar && !target.client) {
+    wanted = Math.min(5, wanted + 1);
+    wantedDecay = 16;
+    target.traffic = false;
+    beep(240, 0.18, 'sawtooth', 0.08);
+    showMsg('🚨 Maşın dəyişdirildi! Axtarış səviyyəsi artdı');
+  }
+  activeCar = target;
+  inCar = true;
+  activeCar.g.add(headLight);
+  yaw = 0; pitch = -.12;
 }
 
 function updateWalk(dt) {
@@ -468,126 +490,192 @@ function updateWalk(dt) {
   const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
   const s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   if (!f && !s) return;
-  const step = (keys.ShiftLeft ? 6.5 : 3.8) * dt / Math.hypot(f, s);
+  const step = (keys.ShiftLeft ? 7.8 : 4.2) * dt / Math.hypot(f, s);
   const nx = player.position.x + (-Math.sin(yaw) * f + Math.cos(yaw) * s) * step;
   const nz = player.position.z + (-Math.cos(yaw) * f - Math.sin(yaw) * s) * step;
-  const stuck = hitsCar(player.position.x, player.position.z);
-  const ok = (x, z) => Math.abs(x) < 24 && z > -15 && z < 22 && !blocked(x, z, .3) && (stuck || !hitsCar(x, z));
-  if (ok(nx, player.position.z)) player.position.x = nx;
-  if (ok(player.position.x, nz)) player.position.z = nz;
+  if (Math.abs(nx) < WORLD_HALF && !blocked(nx, player.position.z, .4)) player.position.x = nx;
+  if (Math.abs(nz) < WORLD_HALF && !blocked(player.position.x, nz, .4)) player.position.z = nz;
 }
 
 function updateDrive(dt) {
   if (!inCar) return;
-  const c = myCar;
+  const c = activeCar;
+  const boost = keys.ShiftLeft && nitro > 1;
+  if (boost) nitro = Math.max(0, nitro - 28 * dt);
+  else nitro = Math.min(100, nitro + 10 * dt);
+
+  const maxSpd = val('motor') * (boost ? 1.55 : 1);
   const thr = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
-  c.speed += (thr * val('motor') - c.speed) * .05;
+  c.speed += (thr * maxSpd - c.speed) * .06;
   const steer = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
   const dir = c.speed < 0 ? -1 : 1;
-  c.g.rotation.y += steer * .04 * Math.min(1, Math.abs(c.speed) / .05) * dir;
+  c.g.rotation.y += steer * .045 * Math.min(1, Math.abs(c.speed) / .05) * dir;
   const r = c.g.rotation.y;
   const nx = c.g.position.x + Math.cos(r) * c.speed;
   const nz = c.g.position.z - Math.sin(r) * c.speed;
-  if (blocked(nx, nz, 1.4)) {
-    c.speed = 0;
+  if (blocked(nx, nz, 1.5)) {
+    c.speed = -c.speed * .3;
+    if (Math.abs(c.speed) > .08) { hp = Math.max(15, hp - 5); wanted = Math.min(5, wanted + 1); }
   } else {
-    c.g.position.x = Math.max(-23, Math.min(23, nx));
-    c.g.position.z = Math.max(-15, Math.min(20, nz));
+    c.g.position.x = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, nx));
+    c.g.position.z = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, nz));
+  }
+  const onRoad = ROADS_Z.some(z => Math.abs(c.g.position.z - z) < 4.5) || ROADS_X.some(x => Math.abs(c.g.position.x - x) < 4.5);
+  if (!onRoad && Math.abs(c.speed) > .06 && c.dirts.length < 180 && Math.random() < .18) {
+    const m = new THREE.Mesh(dirtGeo, dirtMat);
+    m.position.set(rnd(-1.5, 1.5), rnd(.5, 1.1), rnd(-.7, .7));
+    c.dirtGroup.add(m); c.dirts.push(m);
+    updatePaint(c);
   }
 }
 
-// ---------- Zonalar, mağaza ----------
+function updateTrafficAndPolice(dt, now) {
+  for (const c of carList) {
+    if (!c.traffic) continue;
+    c.g.position.x += Math.cos(c.g.rotation.y) * c.speed;
+    if (c.g.position.x > WORLD_HALF) c.g.position.x = -WORLD_HALF;
+    if (c.g.position.x < -WORLD_HALF) c.g.position.x = WORLD_HALF;
+  }
+  const P = inCar ? activeCar.g.position : player.position;
+  for (const p of policeCars) {
+    const flash = Math.sin(now * .02) > 0;
+    if (p.sirenR && p.sirenB) {
+      p.sirenR.material.color.setHex(wanted > 0 ? (flash ? 0xff1744 : 0x330008) : 0x550000);
+      p.sirenB.material.color.setHex(wanted > 0 ? (!flash ? 0x2979ff : 0x001144) : 0x002255);
+    }
+    if (wanted <= 0) continue;
+    const dx = P.x - p.g.position.x, dz = P.z - p.g.position.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist > 3) {
+      p.g.rotation.y = Math.atan2(-dz, dx);
+      const spd = (0.14 + wanted * 0.025) * 60 * dt;
+      p.g.position.x += Math.cos(p.g.rotation.y) * spd;
+      p.g.position.z -= Math.sin(p.g.rotation.y) * spd;
+    }
+    if (dist < 3.4) {
+      hp = Math.max(0, hp - dt * (8 + wanted * 3));
+      if (hp <= 0) {
+        hp = 100; wanted = 0; money = Math.max(0, money - 80);
+        player.position.set(0, 0, 7); inCar = false;
+        showMsg('🚓 Polis saxladı! 80 AZN cərimə');
+      }
+    }
+  }
+  if (wanted > 0) {
+    wantedDecay -= dt;
+    if (wantedDecay <= 0) { wanted = Math.max(0, wanted - 1); wantedDecay = 15; }
+  }
+}
+
+// ---------- Zonalar, mağaza, missiya ----------
 const shopEl = document.getElementById('shop');
 const shopList = document.getElementById('shopList');
 let inTap = false, inStore = false, wasInStore = false;
 
 function buy(k) {
-  const u = UPG.find(x => x.key === k);
-  const lv = lvl[k];
-  if (lv >= u.costs.length) return;
-  const cost = u.costs[lv];
-  if (money < cost) return;
-  money -= cost;
-  lvl[k]++;
-  if (k === 'tank') {
-    waterMax = val('tank');
-    water = waterMax;
-  }
+  const u = UPG.find(x => x.key === k), lv = lvl[k];
+  if (lv >= u.costs.length || money < u.costs[lv]) return;
+  money -= u.costs[lv]; lvl[k]++;
+  if (k === 'tank') { waterMax = val('tank'); water = waterMax; }
+  beep(740, 0.12);
   showMsg(u.name + ' təkmilləşdirildi!');
   renderShop();
 }
-
 function renderShop() {
   shopList.innerHTML = '';
   UPG.forEach(u => {
-    const lv = lvl[u.key];
-    const maxed = lv >= u.costs.length;
-    const cost = maxed ? 0 : u.costs[lv];
-    const row = document.createElement('div');
-    row.className = 'item';
+    const lv = lvl[u.key], maxed = lv >= u.costs.length, cost = maxed ? 0 : u.costs[lv];
+    const row = document.createElement('div'); row.className = 'item';
     row.innerHTML = `<span>${u.name}<br><small>Səviyyə ${lv}/${u.costs.length}</small></span>`;
     const b = document.createElement('button');
     b.textContent = maxed ? 'MAKS' : cost + ' AZN';
     b.disabled = maxed || money < cost;
     b.onclick = () => buy(u.key);
-    row.appendChild(b);
-    shopList.appendChild(row);
+    row.appendChild(b); shopList.appendChild(row);
   });
 }
-
 document.getElementById('closeShop').onclick = () => { shopEl.style.display = 'none'; };
 
 const msgEl = document.getElementById('msg');
 let msgT = 0;
 function showMsg(t) {
-  msgEl.textContent = t;
-  msgEl.style.opacity = 1;
-  clearTimeout(msgT);
-  msgT = setTimeout(() => { msgEl.style.opacity = 0; }, 2200);
+  msgEl.textContent = t; msgEl.style.opacity = 1;
+  clearTimeout(msgT); msgT = setTimeout(() => { msgEl.style.opacity = 0; }, 2400);
 }
 
 function updateZones(dt) {
-  const P = inCar ? myCar.g.position : player.position;
-  inTap = Math.hypot(P.x - TAP.x, P.z - TAP.z) < 3;
-  if (inTap && water < waterMax) water = Math.min(waterMax, water + 35 * dt);
+  const P = inCar ? activeCar.g.position : player.position;
+  inTap = Math.hypot(P.x - TAP.x, P.z - TAP.z) < 3.4;
+  if (inTap && water < waterMax) water = Math.min(waterMax, water + 40 * dt);
   inStore = Math.abs(P.x - STORE.x) < 6 && Math.abs(P.z - STORE.z) < 6.5;
   if (inStore && !wasInStore) { shopEl.style.display = 'block'; renderShop(); if (document.exitPointerLock) document.exitPointerLock(); }
-  if (!inStore && wasInStore) { shopEl.style.display = 'none'; }
+  if (!inStore && wasInStore) shopEl.style.display = 'none';
   wasInStore = inStore;
+
+  if (mission) {
+    mission.timeLeft -= dt;
+    marker.rotation.z += dt * 1.4;
+    if (Math.hypot(P.x - mission.x, P.z - mission.z) < 5.2 && inCar) {
+      const pay = Math.round(mission.reward * (1 + val('pay')));
+      money += pay; beep(990, 0.16);
+      showMsg(`🏆 Missiya tamamlandı! +${pay} AZN`);
+      mission = null; marker.visible = false;
+    } else if (mission.timeLeft <= 0) {
+      showMsg('⏱️ Missiya vaxtı bitdi');
+      mission = null; marker.visible = false;
+    }
+  }
 }
 
-// ---------- Müştərilər və maşınların hərəkəti ----------
 function updateClients(dt) {
   spawnT += dt;
-  if (spawnT > 9) {
-    spawnT = 0;
-    if (carList.filter(c => c.client).length < 2) spawnClient();
-  }
+  if (spawnT > 9) { spawnT = 0; if (carList.filter(c => c.client).length < 2) spawnClient(); }
   for (const c of carList.slice()) {
     if (c.arriving) {
       c.g.position.z = Math.max(0, c.g.position.z - .1);
-      if (c.g.position.z === 0) {
-        c.arriving = false;
-        showMsg(c.who + ': “Usta, maşını bir yuyarsan?”');
-      }
+      if (c.g.position.z === 0) { c.arriving = false; showMsg(c.who + ': “Usta, maşını bir yuyarsan?”'); }
       continue;
     }
     if (c.leaving) {
       c.g.position.z += .12;
-      if (c.g.position.z > 26) {
-        scene.remove(c.g);
-        carList = carList.filter(x => x !== c);
-      }
+      if (c.g.position.z > 26) { scene.remove(c.g); carList = carList.filter(x => x !== c); }
       continue;
     }
     if (!c.client) continue;
     c.timer += dt;
     if (cleanPct(c) >= .95) payClient(c);
-    else if (c.timer > 180) {
-      showMsg('Müştəri gözləməkdən yoruldu 😤');
-      leave(c);
-    }
+    else if (c.timer > 180) { showMsg('Müştəri gözləməkdən yoruldu 😤'); leave(c); }
   }
+}
+
+// ---------- Radar ----------
+const radarCv = document.getElementById('radar'), rCtx = radarCv.getContext('2d');
+function drawRadar() {
+  const S = radarCv.width, scale = S / (WORLD_HALF * 2);
+  const toR = (x, z) => [(x + WORLD_HALF) * scale, (z + WORLD_HALF) * scale];
+  rCtx.clearRect(0, 0, S, S);
+  rCtx.fillStyle = '#1e293b';
+  ROADS_Z.forEach(z => rCtx.fillRect(0, toR(0, z)[1] - 3, S, 6));
+  ROADS_X.forEach(x => rCtx.fillRect(toR(x, 0)[0] - 3, 0, 6, S));
+
+  const [wx, wz] = toR(0, 0);
+  rCtx.fillStyle = '#38bdf8'; rCtx.fillRect(wx - 4, wz - 4, 8, 8);
+  const [sx, sz] = toR(STORE.x, STORE.z);
+  rCtx.fillStyle = '#f59e0b'; rCtx.fillRect(sx - 4, sz - 4, 8, 8);
+
+  if (mission) {
+    const [mx, mz] = toR(mission.x, mission.z);
+    rCtx.strokeStyle = '#22c55e'; rCtx.lineWidth = 2;
+    rCtx.beginPath(); rCtx.arc(mx, mz, 6, 0, Math.PI * 2); rCtx.stroke();
+  }
+  for (const p of policeCars) {
+    if (wanted <= 0) break;
+    const [px, pz] = toR(p.g.position.x, p.g.position.z);
+    rCtx.fillStyle = '#ef4444'; rCtx.fillRect(px - 3, pz - 3, 6, 6);
+  }
+  const P = inCar ? activeCar.g.position : player.position;
+  const [ux, uz] = toR(P.x, P.z);
+  rCtx.fillStyle = '#ffffff'; rCtx.beginPath(); rCtx.arc(ux, uz, 4, 0, Math.PI * 2); rCtx.fill();
 }
 
 // ---------- Kamera və HUD ----------
@@ -595,8 +683,8 @@ function updateCamera() {
   gun.visible = !inCar;
   document.getElementById('cross').style.display = inCar ? 'none' : 'block';
   if (inCar) {
-    const r = myCar.g.rotation.y, p = myCar.g.position;
-    camera.position.set(p.x - Math.cos(r) * .1 - Math.sin(r) * .35, 1.34, p.z + Math.sin(r) * .1 - Math.cos(r) * .35);
+    const r = activeCar.g.rotation.y, p = activeCar.g.position;
+    camera.position.set(p.x - Math.cos(r) * .1 - Math.sin(r) * .35, 1.38, p.z + Math.sin(r) * .1 - Math.cos(r) * .35);
     camera.rotation.set(pitch, r - Math.PI / 2 + yaw, 0);
   } else {
     camera.position.set(player.position.x, 1.68, player.position.z);
@@ -605,62 +693,69 @@ function updateCamera() {
 }
 
 const el = {
-  money: document.getElementById('money'),
-  waterBar: document.getElementById('waterBar'),
-  waterTxt: document.getElementById('waterTxt'),
-  lvl: document.getElementById('lvl'),
-  clients: document.getElementById('clients'),
-  myClean: document.getElementById('myClean'),
-  prompt: document.getElementById('prompt'),
+  money: document.getElementById('money'), wanted: document.getElementById('wanted'),
+  hpBar: document.getElementById('hpBar'), hpTxt: document.getElementById('hpTxt'),
+  waterBar: document.getElementById('waterBar'), waterTxt: document.getElementById('waterTxt'),
+  nitroBar: document.getElementById('nitroBar'), lvl: document.getElementById('lvl'),
+  clients: document.getElementById('clients'), myClean: document.getElementById('myClean'),
+  prompt: document.getElementById('prompt'), missionTxt: document.getElementById('missionTxt'),
 };
-
 function updateHud() {
   el.money.textContent = money;
-  el.waterBar.style.width = (water / waterMax * 100) + '%';
-  el.waterTxt.textContent = Math.round(water) + '/' + waterMax;
+  el.wanted.textContent = '★'.repeat(wanted) + '☆'.repeat(5 - wanted);
+  el.hpBar.style.width = hp + '%'; el.hpTxt.textContent = Math.round(hp);
+  el.waterBar.style.width = (water / waterMax * 100) + '%'; el.waterTxt.textContent = Math.round(water) + '/' + waterMax;
+  el.nitroBar.style.width = nitro + '%';
   el.lvl.textContent = lvl.press + 1;
   el.clients.textContent = carList.filter(c => c.client).length;
-  el.myClean.textContent = Math.round(cleanPct(myCar) * 100) + '%';
+  el.myClean.textContent = Math.round(cleanPct(activeCar) * 100) + '%';
+  el.missionTxt.textContent = mission ? `${mission.name} · ${Math.ceil(mission.timeLeft)}s` : 'Yeni missiya üçün [Q] bas';
 
   let txt = '';
+  const near = !inCar ? nearestCar(player.position, 4.4) : null;
   if (inTap) txt = '💧 Su doldurulur';
   else if (inStore) txt = '🏪 Mağazadasınız';
-  else if (inCar) txt = 'E — maşından düş';
-  else if (Math.hypot(player.position.x - myCar.g.position.x, player.position.z - myCar.g.position.z) < 3.5) txt = 'E — maşına min';
+  else if (inCar) txt = 'E — düş · Shift — nitro · H — siqnal';
+  else if (near) txt = near === myCar ? 'E — maşına min' : 'E — maşını oğurla (★)';
   el.prompt.textContent = txt;
   el.prompt.style.display = txt ? 'block' : 'none';
+}
+
+function toggleTime() {
+  isNight = !isNight;
+  scene.background = new THREE.Color(isNight ? 0x0b132b : 0xaed4ee);
+  scene.fog = new THREE.Fog(isNight ? 0x0b132b : 0xaed4ee, 35, 125);
+  sun.intensity = isNight ? .12 : .95;
+  hemi.intensity = isNight ? .22 : .78;
+  headLight.intensity = isNight ? 3.5 : 0.4;
+  showMsg(isNight ? '🌙 Gecə rejimi (Faralar açıq)' : '☀️ Gündüz rejimi');
 }
 
 // ---------- Giriş ----------
 addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'KeyE' && !e.repeat) interact();
+  if (e.code === 'KeyQ' && !e.repeat) startMission();
+  if (e.code === 'KeyF' && !e.repeat) toggleTime();
+  if (e.code === 'KeyH' && !e.repeat && inCar) beep(420, 0.22, 'square', 0.05);
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 
 const cv = renderer.domElement;
 let lastX = 0, lastY = 0, lookId = null;
-function look(dx, dy) {
-  yaw -= dx * .0025;
-  pitch = Math.max(-1.3, Math.min(1.3, pitch - dy * .0025));
-}
+function look(dx, dy) { yaw -= dx * .0025; pitch = Math.max(-1.3, Math.min(1.3, pitch - dy * .0025)); }
 cv.addEventListener('pointerdown', e => {
-  lookId = e.pointerId; lastX = e.clientX; lastY = e.clientY;
-  holding = true;
+  lookId = e.pointerId; lastX = e.clientX; lastY = e.clientY; holding = true;
   if (e.pointerType === 'mouse' && !document.pointerLockElement && cv.requestPointerLock) {
     try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
   }
 });
 addEventListener('pointermove', e => {
   if (document.pointerLockElement === cv) return look(e.movementX, e.movementY);
-  if (holding && e.pointerId === lookId) {
-    look(e.clientX - lastX, e.clientY - lastY);
-    lastX = e.clientX; lastY = e.clientY;
-  }
+  if (holding && e.pointerId === lookId) { look(e.clientX - lastX, e.clientY - lastY); lastX = e.clientX; lastY = e.clientY; }
 });
 const release = e => { if (e.pointerId === lookId) holding = false; };
-addEventListener('pointerup', release);
-addEventListener('pointercancel', release);
+addEventListener('pointerup', release); addEventListener('pointercancel', release);
 
 if (matchMedia('(pointer:coarse)').matches) document.getElementById('touch').style.display = 'grid';
 document.querySelectorAll('#touch button').forEach(b => {
@@ -668,12 +763,7 @@ document.querySelectorAll('#touch button').forEach(b => {
   b.onpointerdown = e => { e.preventDefault(); if (k === 'KeyE') interact(); else keys[k] = true; };
   b.onpointerup = b.onpointercancel = b.onpointerleave = () => { keys[k] = false; };
 });
-
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // ---------- Dövr ----------
 camera.position.set(-8, 5.5, 13);
@@ -684,17 +774,18 @@ function loop(now) {
   last = now;
   updateWalk(dt);
   updateDrive(dt);
+  updateTrafficAndPolice(dt, now);
   updateZones(dt);
   updateSpray(dt);
   updateClients(dt);
   updateParts(dt);
-  updateNeighbors(dt, now);
   updateCamera();
   updateHud();
+  drawRadar();
   renderer.render(scene, camera);
 }
 requestAnimationFrame(loop);
-showMsg('Xoş gəlmisiniz! Maşını yumağa başlayın 🧽');
+showMsg('Xoş gəlmisiniz! Yu, oğurla, missiya et 🚗★');
 </script>
 </body>
 </html>
