@@ -7,15 +7,15 @@
 <style>
   html,body{margin:0;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#111;user-select:none}
   canvas{display:block;touch-action:none}
-  #hud{position:absolute;top:10px;left:10px;color:#fff;background:rgba(10,14,22,.78);backdrop-filter:blur(4px);padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.65;min-width:290px;border:1px solid rgba(255,255,255,.15)}
+  #hud{position:absolute;top:10px;left:10px;color:#fff;background:rgba(10,14,22,.8);backdrop-filter:blur(4px);padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.65;min-width:295px;border:1px solid rgba(255,255,255,.16)}
   .bar{width:135px;height:9px;background:#2b303a;border-radius:5px;overflow:hidden;display:inline-block;vertical-align:middle}
   .bar>div{height:100%;transition:width .1s}
   #wanted{color:#ffd54f;font-weight:bold;letter-spacing:2px}
-  #missionBox{position:absolute;top:10px;right:215px;color:#fff;background:rgba(15,23,42,.84);padding:10px 14px;border-radius:10px;font-size:13px;max-width:280px;border:1px solid rgba(56,189,248,.45)}
-  #radar{position:absolute;top:10px;right:10px;width:190px;height:190px;border-radius:12px;background:rgba(12,18,26,.9);border:2px solid rgba(255,255,255,.28)}
+  #missionBox{position:absolute;top:10px;right:215px;color:#fff;background:rgba(15,23,42,.86);padding:10px 14px;border-radius:10px;font-size:13px;max-width:285px;border:1px solid rgba(56,189,248,.45)}
+  #radar{position:absolute;top:10px;right:10px;width:190px;height:190px;border-radius:12px;background:rgba(12,18,26,.92);border:2px solid rgba(255,255,255,.28)}
   #lockBtn{position:absolute;top:210px;right:10px;padding:7px 12px;border-radius:8px;background:#0ea5e9;color:#fff;font-size:12px;z-index:15}
-  #dialog{position:absolute;bottom:112px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.96);color:#fff;padding:12px 18px;border-radius:10px;border:1px solid #38bdf8;max-width:520px;display:none;z-index:20;font-size:14px}
-  #prompt{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.8);padding:8px 16px;border-radius:8px;display:none;white-space:nowrap;font-size:14px;border:1px solid rgba(255,152,0,.55)}
+  #dialog{position:absolute;bottom:112px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.96);color:#fff;padding:12px 18px;border-radius:10px;border:1px solid #38bdf8;max-width:540px;display:none;z-index:20;font-size:14px}
+  #prompt{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.82);padding:8px 16px;border-radius:8px;display:none;white-space:nowrap;font-size:14px;border:1px solid rgba(255,152,0,.55)}
   #msg{position:absolute;top:15%;left:50%;transform:translateX(-50%);color:#fff;font-size:21px;font-weight:bold;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .35s;white-space:nowrap;pointer-events:none}
   #shop{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,22,32,.97);color:#fff;padding:18px;border-radius:12px;width:340px;display:none;border:2px solid #ff9800;z-index:25}
   #shop h2{margin:0 0 10px}
@@ -34,7 +34,7 @@
   <div>❤️ Can: <span class="bar"><div id="hpBar" style="background:#ef4444;width:100%"></div></span> <span id="hpTxt">100</span></div>
   <div>💧 Su: <span class="bar"><div id="waterBar" style="background:#29b6f6"></div></span> <span id="waterTxt"></span></div>
   <div>🔫 Silah: <b id="weaponTxt">Su Şırnağı</b> · Güllə: <b id="ammoTxt">∞</b></div>
-  <div>🔧 Təzyiq: <b id="lvl">1</b> · 👮 Polis: <b id="policeCount">0</b> · 🚙 Təmizlik: <b id="myClean">0%</b></div>
+  <div>🏢 Mərtəbə: <b id="floorTxt">1</b> · 🚗 Müştəri: <b id="clients">0</b> · 🚙 Təmizlik: <b id="myClean">0%</b></div>
 </div>
 <div id="missionBox">
   <div><b>🎯 Missiya</b></div>
@@ -48,11 +48,10 @@
 <div id="shop"><h2>🏪 Avto Ləvazimat &amp; Tüninq</h2><div id="shopList"></div><br><button id="closeShop">Bağla</button></div>
 <div id="cross">+</div>
 <div id="touch"><button data-k="KeyW" style="grid-area:1/2">▲</button><button data-k="KeyE" style="grid-area:1/3">E</button><button data-k="KeyA" style="grid-area:2/1">◀</button><button data-k="KeyS" style="grid-area:2/2">▼</button><button data-k="KeyD" style="grid-area:2/3">▶</button></div>
-<div id="help">0: Su · 1: Tapança · 2: Şotqan · 3: Avtomat · Sol klik: Atəş/Su · E: Maşın/Danış · Q: Missiya (Polis!) · R: Doldur · F: Vaxt · H: Siqnal</div>
+<div id="help">0-3: Silah · LMB: Atəş/Su · E: Maşın/Danış · F: Lift/Vaxt · Q: Missiya · R: Doldur · H: Siqnal · T: Dialoq bağla</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// ---------- Web Audio ----------
 let audioCtx = null;
 function beep(freq = 520, dur = 0.08, type = 'sine', vol = 0.06) {
   try {
@@ -63,17 +62,18 @@ function beep(freq = 520, dur = 0.08, type = 'sine', vol = 0.06) {
   } catch (_) {}
 }
 
-// ---------- Sabitlər ----------
 const WORLD_HALF = 220;
 const TAP = { x: -11, z: -6 };
 const STORE = { x: 14, z: -8 };
 const BAY_X = [-4, 4];
-const TOWER = { x: -45, z: 15, w: 22, d: 22, floors: 5, floorH: 4.4 };
+const WASH_ZONE = { minX: -22, maxX: 22, minZ: -16, maxZ: 28 };
+const TOWER = { x: -45, z: 15, w: 24, d: 24, floors: 5, floorH: 4.5 };
+const LIFT = { x: TOWER.x + 7, z: TOWER.z + 7, r: 3.0 };
 
 const UPG = [
   { key: 'press', name: 'Yüksək təzyiqli aparat', costs: [200, 450, 900], vals: [.38, .58, .85, 1.15] },
   { key: 'tank',  name: 'Böyük su çəni',          costs: [150, 350, 700], vals: [100, 200, 320, 500] },
-  { key: 'motor', name: 'Güclü mühərrik (sürət)', costs: [200, 400, 800], vals: [.20, .28, .36, .46] },
+  { key: 'motor', name: 'Güclü mühərrik (sürət)', costs: [200, 400, 800], vals: [.22, .30, .38, .48] },
   { key: 'pay',   name: 'Kassa bonusu',           costs: [250, 500, 1000], vals: [0, .15, .3, .5] },
 ];
 const lvl = { press: 0, tank: 0, motor: 0, pay: 0 };
@@ -81,20 +81,19 @@ const val = k => UPG.find(u => u.key === k).vals[lvl[k]];
 
 const WEAPONS = [
   { id: 0, name: 'Su Şırnağı', ammo: Infinity, maxAmmo: Infinity, rate: 0.05, color: 0x38bdf8 },
-  { id: 1, name: 'Tapança',    ammo: 18,       maxAmmo: 18,       rate: 0.22, color: 0xfacc15 },
-  { id: 2, name: 'Şotqan',     ammo: 8,        maxAmmo: 8,        rate: 0.60, color: 0xf97316 },
+  { id: 1, name: 'Tapança',    ammo: 18,       maxAmmo: 18,       rate: 0.21, color: 0xfacc15 },
+  { id: 2, name: 'Şotqan',     ammo: 8,        maxAmmo: 8,        rate: 0.58, color: 0xf97316 },
   { id: 3, name: 'Avtomat',    ammo: 36,       maxAmmo: 36,       rate: 0.10, color: 0xef4444 },
 ];
 let curWeapon = 0, fireCooldown = 0;
 
-let money = 150, hp = 100, nitro = 100, wanted = 0, wantedDecay = 0;
+let money = 150, hp = 100, nitro = 100, wanted = 0, wantedDecay = 0, liftFloor = 0;
 let waterMax = val('tank'), water = waterMax, isNight = false;
 
-// ---------- Səhnə ----------
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xaed4ee);
-scene.fog = new THREE.Fog(0xaed4ee, 85, 310);
-const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, .05, 450);
+scene.fog = new THREE.Fog(0xaed4ee, 85, 320);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, .05, 480);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -106,10 +105,10 @@ document.body.appendChild(renderer.domElement);
 const hemi = new THREE.HemisphereLight(0xffffff, 0x555544, .78); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1d6, .95);
 sun.position.set(60, 100, 45); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-const sc = sun.shadow.camera; sc.left = sc.bottom = -150; sc.right = sc.top = 150; sc.far = 300;
+const sc = sun.shadow.camera; sc.left = sc.bottom = -150; sc.right = sc.top = 150; sc.far = 320;
 sun.shadow.bias = -.0005; scene.add(sun);
 
-const headLight = new THREE.SpotLight(0xfff8dc, 0, 65, Math.PI / 5, 0.5);
+const headLight = new THREE.SpotLight(0xfff8dc, 0, 70, Math.PI / 5, 0.5);
 headLight.position.set(0, 1.1, 1.8);
 const headTarget = new THREE.Object3D(); headTarget.position.set(0, 0.4, 24);
 scene.add(headTarget); headLight.target = headTarget;
@@ -136,7 +135,7 @@ function sign(text, w, h, bg, x, y, z, ry = 0, parent = scene) {
   m.position.set(x, y, z); m.rotation.y = ry; parent.add(m);
 }
 
-// Böyük şəhər yolları (7x7)
+// Böyük şəhər yolları
 const asphalt = canvasTex(256, 256, g => {
   g.fillStyle = '#6d6b66'; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 6000; i++) {
@@ -159,32 +158,50 @@ ROADS_X.forEach(x => {
   for (let z = -210; z <= 210; z += 10) box(.18, .01, 3.5, 0xfacc15, x, .025, z);
 });
 
-// Yuma və mağaza
+// Yuma zonası nişanlanması və mağaza
 BAY_X.forEach(x => {
   [-1.6, 1.6].forEach(d => box(.1, .02, 5.4, 0xf9d71c, x + d, .012, 0));
   box(3.3, .02, .1, 0xf9d71c, x, .012, -2.7);
 });
 box(13, 3.2, .3, 0xb9ab97, 0, 1.6, -4.2);
-box(13.4, .15, 1.6, 0x8b2a1e, 0, 3.25, -3.6);
+box(13.8, .22, 2.2, 0x8b2a1e, 0, 3.28, -3.5);
 sign('USTA — AVTOYUMA', 6, .8, '#ffd54f', 0, 2.6, -4.03);
 cyl(.08, .08, 1.3, 0x1e88e5, TAP.x, .65, TAP.z);
 sign('SU', .8, .4, '#81d4fa', TAP.x, 1.75, TAP.z);
 box(6, 3.5, 5, 0xd8a25e, STORE.x, 1.75, STORE.z);
 sign('AVTO LƏVAZİMAT', 5, .7, '#ff9800', STORE.x, 2.95, STORE.z + 2.56);
 
-// 5 Mərtəbəli qüllə (daxili missiyalar + rampalar)
+// 5 Mərtəbəli qüllə + işlək Lift + Dam helipadı
 const floorHeights = [0];
 for (let f = 1; f <= TOWER.floors; f++) {
   const y = f * TOWER.floorH;
   floorHeights.push(y);
   box(TOWER.w, 0.45, TOWER.d, 0x475569, TOWER.x, y, TOWER.z);
-  box(TOWER.w, TOWER.floorH, 0.45, 0x64748b, TOWER.x, y - TOWER.floorH / 2, TOWER.z - TOWER.d / 2);
-  box(0.45, TOWER.floorH, TOWER.d, 0x64748b, TOWER.x - TOWER.w / 2, y - TOWER.floorH / 2, TOWER.z);
-  box(0.45, TOWER.floorH, TOWER.d, 0x64748b, TOWER.x + TOWER.w / 2, y - TOWER.floorH / 2, TOWER.z);
-  const ramp = box(3.6, 0.4, TOWER.floorH * 1.9, 0x94a3b8, TOWER.x + 6, y - TOWER.floorH / 2, TOWER.z - 2);
-  ramp.rotation.x = 0.56;
+  [-10, 0, 10].forEach(ox => {
+    box(0.8, TOWER.floorH, 0.8, 0x334155, TOWER.x + ox, y - TOWER.floorH / 2, TOWER.z - TOWER.d / 2);
+    box(0.8, TOWER.floorH, 0.8, 0x334155, TOWER.x + ox, y - TOWER.floorH / 2, TOWER.z + TOWER.d / 2);
+  });
+  box(TOWER.w, TOWER.floorH, 0.4, 0x64748b, TOWER.x, y - TOWER.floorH / 2, TOWER.z - TOWER.d / 2);
+  box(0.4, TOWER.floorH, TOWER.d, 0x64748b, TOWER.x - TOWER.w / 2, y - TOWER.floorH / 2, TOWER.z);
+  box(0.4, TOWER.floorH, TOWER.d, 0x64748b, TOWER.x + TOWER.w / 2, y - TOWER.floorH / 2, TOWER.z);
+  sign(`${f}-Cİ MƏRTƏBƏ`, 5, .7, '#facc15', TOWER.x, y - 1.2, TOWER.z + TOWER.d / 2 - 0.5);
 }
-sign('5 MƏRTƏBƏ QÜLLƏ', 11, 1.3, '#38bdf8', TOWER.x, TOWER.floors * TOWER.floorH + 1.6, TOWER.z + TOWER.d / 2 + .1);
+const helipad = new THREE.Mesh(new THREE.RingGeometry(4.5, 5.5, 32), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+helipad.rotation.x = -Math.PI / 2; helipad.position.set(TOWER.x, TOWER.floors * TOWER.floorH + 0.26, TOWER.z); scene.add(helipad);
+cyl(0.12, 0.22, 8, 0xe2e8f0, TOWER.x - 8, TOWER.floors * TOWER.floorH + 4, TOWER.z - 8);
+sign('5 MƏRTƏBƏ QÜLLƏ · LİFT [F]', 12, 1.3, '#38bdf8', TOWER.x, TOWER.floors * TOWER.floorH + 1.8, TOWER.z + TOWER.d / 2 + .2);
+const liftMesh = box(4.6, 0.35, 4.6, 0x0ea5e9, LIFT.x, 0.2, LIFT.z);
+
+// Küçə fənərləri
+const streetBulbs = [];
+for (let x = -180; x <= 180; x += 45) {
+  for (const z of [-45, 15, 78]) {
+    if (Math.abs(x) < 18 && Math.abs(z) < 18) continue;
+    cyl(0.08, 0.12, 5.2, 0x334155, x, 2.6, z + 4.8);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfff3b0 }));
+    bulb.position.set(x, 5.2, z + 4.8); scene.add(bulb); streetBulbs.push(bulb);
+  }
+}
 
 // Şəhər binaları
 const colliders = [
@@ -209,7 +226,7 @@ for (let i = 0; i < ROADS_X.length - 1; i++) {
     const spanX = ROADS_X[i + 1] - ROADS_X[i] - 20, spanZ = ROADS_Z[j + 1] - ROADS_Z[j] - 20;
     if (spanX < 18 || spanZ < 18) continue;
     if (Math.abs(cx) < 22 && cz > -22 && cz < 12) continue;
-    if (Math.hypot(cx - TOWER.x, cz - TOWER.z) < 28) continue;
+    if (Math.hypot(cx - TOWER.x, cz - TOWER.z) < 30) continue;
     const w = Math.min(34, spanX), d = Math.min(30, spanZ), h = 16 + ((i * 11 + j * 17) % 30);
     const side = new THREE.MeshLambertMaterial({ map: facade(PAL[(i + j) % PAL.length]) });
     const top = lam(0x5e5348);
@@ -219,13 +236,11 @@ for (let i = 0; i < ROADS_X.length - 1; i++) {
   }
 }
 
-// ---------- Maşın sistemi (30 güllə = partlayış) ----------
+// ---------- Detallı Maşınlar & Yuma Mexanizmi ----------
 const dirtyC = new THREE.Color(0x7a6a55);
 const tireMat = lam(0x151515);
 const rimMat = new THREE.MeshStandardMaterial({ color: 0xcfd3d6, metalness: .6, roughness: .3 });
 const glassMat = new THREE.MeshStandardMaterial({ color: 0x2c4253, metalness: .5, roughness: .1, transparent: true, opacity: .85 });
-const dirtMat = new THREE.MeshLambertMaterial({ color: 0x5a432c, transparent: true, opacity: .92, side: THREE.DoubleSide });
-const dirtGeo = new THREE.CircleGeometry(.11, 7);
 const carBodies = [];
 let carList = [];
 
@@ -242,6 +257,11 @@ function makeCar(color, plate = '10 AA 010', isPolice = false, dirty = true) {
   const body = extrude([[-2.1, .42], [-2.1, .92], [-1.4, 1.02], [.95, .98], [1.95, .82], [2.1, .62], [2.08, .42]], 1.7, paint, g);
   const glass = extrude([[-1.4, 1.02], [-.85, 1.44], [.3, 1.44], [1.05, .99]], 1.46, glassMat, g);
   const roof = box(1.2, .08, 1.56, paint, -.28, 1.52, 0, g);
+  box(0.32, 0.25, 1.65, 0x1e293b, -2.02, 1.12, 0, g);
+  box(0.12, 0.16, 0.42, 0xfef08a, 2.12, 0.68, 0.55, g);
+  box(0.12, 0.16, 0.42, 0xfef08a, 2.12, 0.68, -0.55, g);
+  box(0.12, 0.16, 0.45, 0xef4444, -2.12, 0.72, 0.55, g);
+  box(0.12, 0.16, 0.45, 0xef4444, -2.12, 0.72, -0.55, g);
   [[-1.35, .89], [-1.35, -.89], [1.35, .89], [1.35, -.89]].forEach(([x, z]) => {
     cyl(.36, .36, .24, tireMat, x, .36, z, g, 24).rotation.x = Math.PI / 2;
     cyl(.22, .22, .26, rimMat, x, .36, z, g, 10).rotation.x = Math.PI / 2;
@@ -250,23 +270,26 @@ function makeCar(color, plate = '10 AA 010', isPolice = false, dirty = true) {
     box(.14, .18, 1.8, 0x222222, s * 2.14, .45, 0, g);
     sign(plate, .6, .15, '#ffffff', s * 2.22, .47, 0, s * Math.PI / 2, g);
   });
-  const dirtGroup = new THREE.Group(); g.add(dirtGroup); const dirts = [];
+  let sirenR = null, sirenB = null;
+  if (isPolice) {
+    sirenR = box(.26, .18, .65, new THREE.MeshBasicMaterial({ color: 0xff1744 }), -.25, 1.65, 0, g);
+    sirenB = box(.26, .18, .65, new THREE.MeshBasicMaterial({ color: 0x2979ff }), .25, 1.65, 0, g);
+  }
   const car = {
-    g, paint, dirtGroup, dirts, total: 1, paintTarget: new THREE.Color(color),
-    client: false, leaving: false, timer: 0, speed: 0, bay: -1,
-    isPolice, traffic: false, bulletsHit: 0, exploded: false
+    g, paint, paintTarget: new THREE.Color(color), client: false, arriving: false, leaving: false, timer: 0, speed: 0, bay: -1,
+    isPolice, sirenR, sirenB, traffic: false, bulletsHit: 0, exploded: false, clean: dirty ? 0 : 1
   };
   [body, glass, roof].forEach(m => { m.userData.car = car; carBodies.push(m); });
   carList.push(car); return car;
 }
-const cleanPct = c => c.total ? 1 - c.dirts.length / c.total : 1;
-function updatePaint(c) { if (c.exploded) return; const p = cleanPct(c); c.paint.color.copy(dirtyC).lerp(c.paintTarget, p); c.paint.roughness = .7 - .5 * p; }
+function updatePaint(c) { if (c.exploded) return; c.paint.color.copy(dirtyC).lerp(c.paintTarget, c.clean); c.paint.roughness = .7 - .5 * c.clean; }
 
 function explodeCar(c) {
   if (c.exploded) return;
   c.exploded = true; c.paint.color.setHex(0x111111);
+  if (c.bay >= 0) bays[c.bay] = null;
   beep(85, 0.5, 'sawtooth', 0.15); showMsg('💥 Maşın partladı (30 güllə)!');
-  for (let i = 0; i < 32; i++) spawnPart(c.g.position.clone().add(new THREE.Vector3(0, 1, 0)), i % 2 ? 0xff5722 : 0xfacc15, new THREE.Vector3(rnd(-10, 10), rnd(3, 13), rnd(-10, 10)), 0.9, 3.4);
+  for (let i = 0; i < 34; i++) spawnPart(c.g.position.clone().add(new THREE.Vector3(0, 1, 0)), i % 2 ? 0xff5722 : 0xfacc15, new THREE.Vector3(rnd(-11, 11), rnd(3, 14), rnd(-11, 11)), 0.95, 3.6);
   wanted = Math.min(5, wanted + 1); wantedDecay = 25; spawnPoliceWave();
   if (inCar && activeCar === c) { inCar = false; hp = Math.max(20, hp - 35); player.position.set(c.g.position.x + 3.5, c.g.position.y, c.g.position.z + 2); }
 }
@@ -282,14 +305,68 @@ for (let i = 0; i < 24; i++) {
   c.g.rotation.y = i % 2 === 0 ? 0 : Math.PI; c.speed = 0.2;
 }
 
-// ---------- Canlı NPC-lər və Polis (3 güllə = ölüm) ----------
+// Müştəri yuma mexanizmi (yalnız oyunçu yuma zonasındadırsa gəlirlər)
+const bays = [null, null];
+let spawnT = 5, inWashZone = true, wasInWashZone = true;
+const NEIGHBORS = ['Rəşad müəllim', 'Samirə xala', 'Elvin', 'Kamran dayı', 'Nigar xanım'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+function spawnClient() {
+  if (!inWashZone) return;
+  const idx = bays.indexOf(null); if (idx === -1) return;
+  const c = makeCar(pick(TRAFFIC_COLORS), '90 KL ' + Math.floor(rnd(100, 999)), false, true);
+  c.g.position.set(BAY_X[idx], 0, 26); c.g.rotation.y = Math.PI / 2;
+  c.arriving = true; c.client = true; c.bay = idx; c.who = pick(NEIGHBORS); bays[idx] = c;
+}
+function leaveClient(c) {
+  c.client = false; c.arriving = false; c.leaving = true;
+  carBodies.splice(0, carBodies.length, ...carBodies.filter(o => o.userData.car !== c));
+  if (c.bay >= 0 && bays[c.bay] === c) bays[c.bay] = null;
+}
+function payClient(c) {
+  const pay = Math.round(80 * (1 + val('pay')));
+  money += pay; wanted = Math.max(0, wanted - 1);
+  beep(880, 0.14); showMsg(`+${pay} AZN! Təmiz maşın 🚗✨`);
+  leaveClient(c);
+}
+function updateClients(dt) {
+  if (!inWashZone) {
+    for (const c of carList.slice()) {
+      if (c.client) leaveClient(c);
+    }
+    return;
+  }
+  spawnT += dt;
+  if (spawnT > 7) {
+    spawnT = 0;
+    if (carList.filter(c => c.client).length < 2) spawnClient();
+  }
+  for (const c of carList.slice()) {
+    if (c.arriving) {
+      c.g.position.z = Math.max(0, c.g.position.z - 0.14);
+      if (c.g.position.z === 0) { c.arriving = false; showMsg(`${c.who}: “Usta, maşını bir yuyarsan?”`); }
+      continue;
+    }
+    if (c.leaving) {
+      c.g.position.z += 0.16;
+      if (c.g.position.z > 30) { scene.remove(c.g); carList = carList.filter(x => x !== c); }
+      continue;
+    }
+    if (!c.client) continue;
+    c.timer += dt;
+    if (c.clean >= 0.95) payClient(c);
+    else if (c.timer > 180) { showMsg('Müştəri gözləməkdən yoruldu 😤'); leaveClient(c); }
+  }
+}
+
+// ---------- Detallı NPC-lər və Polis (3 güllə = ölüm) ----------
 const npcMeshes = [];
 const npcs = [];
 const DIALOGS = [
-  '“5 mərtəbəli qüllənin yuxarısında missiya hədəfi var!”',
+  '“Yuma zonasından çıxanda yeni müştərilər gəlmir!”',
+  '“Liftə girib [F] bas — 5-ci mərtəbədəki missiya dosyesini götür!”',
   '“Maşınlara 30 güllə vuranda partlayır, polisə 3 güllə bəsdir.”',
-  '“Ulduz artdıqca xüsusi təyinatlı (SWAT) polislər üstünə cumur.”',
-  '“Yuma dükanında pul qazan, [R] ilə silahı doldur.”',
+  '“Ulduz artdıqca SWAT polisləri daha sürətli və güclü vurur.”',
 ];
 
 function makeNpc(x, y, z, isPolice, tier = 1) {
@@ -299,8 +376,12 @@ function makeNpc(x, y, z, isPolice, tier = 1) {
   body.position.y = .76; body.castShadow = true; g.add(body);
   const head = new THREE.Mesh(new THREE.SphereGeometry(.23, 10, 10), lam(0xe0ac86));
   head.position.y = 1.68; head.castShadow = true; g.add(head);
+  if (isPolice) {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(.25, .26, .16, 10), lam(tier >= 4 ? 0x111827 : 0x1d4ed8));
+    cap.position.y = 1.9; g.add(cap);
+  }
   const npc = {
-    g, isPolice, tier, hp: 3, alive: true, shootT: rnd(0.8, 2.0),
+    g, isPolice, tier, hp: 3, alive: true, deadTimer: 0, shootT: rnd(0.8, 2.0),
     dialog: DIALOGS[Math.floor(Math.random() * DIALOGS.length)],
     home: new THREE.Vector3(x, y, z)
   };
@@ -311,8 +392,8 @@ function makeNpc(x, y, z, isPolice, tier = 1) {
 
 for (let i = 0; i < 22; i++) makeNpc(rnd(-160, 160), 0, ROADS_Z[i % ROADS_Z.length] + 5, false, 1);
 for (let i = 0; i < 6; i++) makeNpc(rnd(-90, 90), 0, ROADS_X[i % ROADS_X.length] + 5, true, 1);
-makeNpc(TOWER.x - 4, TOWER.floorH * 2 + 0.2, TOWER.z, true, 3);
-makeNpc(TOWER.x + 2, TOWER.floorH * 4 + 0.2, TOWER.z - 3, true, 4);
+makeNpc(TOWER.x - 4, TOWER.floorH * 3 + 0.2, TOWER.z, true, 3);
+makeNpc(TOWER.x + 2, TOWER.floorH * 5 + 0.2, TOWER.z - 3, true, 5);
 
 function spawnPoliceWave() {
   if (wanted <= 0) return;
@@ -326,7 +407,7 @@ function spawnPoliceWave() {
   }
 }
 
-// ---------- Missiyalar (Bina içi + Qüllə mərtəbələri + Polis təqibi) ----------
+// ---------- Müxtəlif Missiyalar ----------
 let mission = null;
 const marker = new THREE.Mesh(new THREE.RingGeometry(2.8, 3.8, 28), new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: .7, side: THREE.DoubleSide }));
 marker.rotation.x = -Math.PI / 2; marker.position.y = 0.1; marker.visible = false; scene.add(marker);
@@ -334,15 +415,16 @@ marker.rotation.x = -Math.PI / 2; marker.position.y = 0.1; marker.visible = fals
 function startMission() {
   if (mission) return;
   const list = [
-    { name: 'Qüllə 5-ci Mərtəbə Dosye', x: TOWER.x, y: TOWER.floorH * 5 + 0.3, z: TOWER.z, reward: 350 },
-    { name: 'Qüllə 3-cü Mərtəbə Seyf', x: TOWER.x - 4, y: TOWER.floorH * 3 + 0.3, z: TOWER.z + 2, reward: 260 },
-    { name: 'Şərq Prospekti Çatdırılma', x: 190, y: 0.1, z: -45, reward: 220 },
+    { name: 'Qüllə 5-ci Mərtəbə — Dosye Oğurluğu', x: TOWER.x, y: TOWER.floorH * 5 + 0.2, z: TOWER.z, reward: 360, stars: 3 },
+    { name: 'Qüllə 3-cü Mərtəbə — Server Dəyişimi', x: TOWER.x - 4, y: TOWER.floorH * 3 + 0.2, z: TOWER.z + 2, reward: 270, stars: 2 },
+    { name: 'Şərq Prospekti — Qara Bazar Çatdırılma', x: 190, y: 0.1, z: -45, reward: 240, stars: 2 },
+    { name: 'Şimal Kəsişmə — Təcili Qaçış', x: -180, y: 0.1, z: -180, reward: 310, stars: 4 },
   ];
   const t = list[Math.floor(Math.random() * list.length)];
-  mission = { ...t, timeLeft: 95 };
-  marker.position.set(t.x, t.y, t.z); marker.visible = true;
-  wanted = Math.max(wanted, 2); wantedDecay = 30; spawnPoliceWave();
-  beep(660, 0.15); showMsg(`🎯 Missiya başladı! Polis dalğası arxanca düşdü!`);
+  mission = { ...t, timeLeft: 100 };
+  marker.position.set(t.x, t.y + 0.15, t.z); marker.visible = true;
+  wanted = Math.max(wanted, t.stars); wantedDecay = 32; spawnPoliceWave();
+  beep(660, 0.15); showMsg(`🎯 ${t.name} (Polis təqibi aktiv!)`);
 }
 
 // ---------- Birinci şəxs & 3D Silahlar ----------
@@ -354,12 +436,7 @@ const muzzleFlash = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 8), new THRE
 muzzleFlash.position.set(0, .01, -.62); muzzleFlash.visible = false; gun.add(muzzleFlash);
 const nozzle = new THREE.Object3D(); nozzle.position.set(0, .01, -.6); gun.add(nozzle);
 
-function setWeapon(idx) {
-  curWeapon = idx;
-  gunBody.material.color.setHex(WEAPONS[idx].color);
-  gunBarrel.scale.setScalar(idx === 2 ? 1.35 : (idx === 3 ? 1.2 : 1));
-  beep(480 + idx * 110, 0.06);
-}
+function setWeapon(idx) { curWeapon = idx; gunBody.material.color.setHex(WEAPONS[idx].color); gunBarrel.scale.setScalar(idx === 2 ? 1.35 : (idx === 3 ? 1.2 : 1)); beep(480 + idx * 110, 0.06); }
 
 const parts = []; const partGeo = new THREE.SphereGeometry(.032, 5, 4);
 function spawnPart(p, color, v, life, size = 1) {
@@ -367,8 +444,7 @@ function spawnPart(p, color, v, life, size = 1) {
   m.position.copy(p); m.scale.setScalar(size); scene.add(m); parts.push({ m, v, life });
 }
 function spawnTracer(from, to, color = 0xfef08a) {
-  const pts = [from.clone(), to.clone()];
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.85 }));
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([from.clone(), to.clone()]), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.85 }));
   scene.add(line);
   setTimeout(() => { scene.remove(line); line.geometry.dispose(); line.material.dispose(); }, 65);
 }
@@ -387,33 +463,28 @@ function hitScanBullet() {
   const from = nozzle.getWorldPosition(new THREE.Vector3());
   const npcHit = ray.intersectObjects(npcMeshes.filter(m => m.userData.npc && m.userData.npc.alive), false)[0];
   const carHit = ray.intersectObjects(carBodies, false)[0];
-  const end = (npcHit && (!carHit || npcHit.distance < carHit.distance)) ? npcHit.point : (carHit ? carHit.point : ray.ray.at(80, new THREE.Vector3()));
+  const end = (npcHit && (!carHit || npcHit.distance < carHit.distance)) ? npcHit.point : (carHit ? carHit.point : ray.ray.at(85, new THREE.Vector3()));
   spawnTracer(from, end, curWeapon === 2 ? 0xfb923c : 0xfef08a);
 
   if (npcHit && (!carHit || npcHit.distance < carHit.distance)) {
-    const n = npcHit.userData.npc;
-    n.hp -= 1;
+    const n = npcHit.userData.npc; n.hp -= 1;
     spawnPart(npcHit.point, 0xdc2626, new THREE.Vector3(rnd(-2, 2), rnd(1, 3), rnd(-2, 2)), 0.35, 1.6);
     if (n.hp <= 0 && n.alive) {
-      n.alive = false; n.g.rotation.x = Math.PI / 2; n.g.position.y += 0.25;
-      money += n.isPolice ? 75 : 30;
-      wanted = Math.min(5, wanted + 1); wantedDecay = 28; spawnPoliceWave();
-      beep(200, 0.2, 'sawtooth', 0.09);
-      showMsg(n.isPolice ? `🚓 Polis öldürüldü! ⭐ ${wanted}` : `👤 İnsan öldürüldü! ⭐ ${wanted}`);
+      n.alive = false; n.deadTimer = 25; n.g.rotation.x = Math.PI / 2; n.g.position.y += 0.25;
+      money += n.isPolice ? 75 : 30; wanted = Math.min(5, wanted + 1); wantedDecay = 28; spawnPoliceWave();
+      beep(200, 0.2, 'sawtooth', 0.09); showMsg(n.isPolice ? `🚓 Polis öldürüldü! ⭐ ${wanted}` : `👤 İnsan öldürüldü! ⭐ ${wanted}`);
     }
     return;
   }
   if (carHit) {
-    const c = carHit.object.userData.car;
-    c.bulletsHit += 1;
+    const c = carHit.object.userData.car; c.bulletsHit += 1;
     spawnPart(carHit.point, 0xfacc15, new THREE.Vector3(rnd(-3, 3), rnd(1, 4), rnd(-3, 3)), 0.25, 1.4);
     if (c.bulletsHit >= 30) explodeCar(c);
   }
 }
 
 function reloadWeapon() {
-  const w = WEAPONS[curWeapon];
-  if (!Number.isFinite(w.maxAmmo)) return;
+  const w = WEAPONS[curWeapon]; if (!Number.isFinite(w.maxAmmo)) return;
   w.ammo = w.maxAmmo; beep(620, 0.12); showMsg(`${w.name} dolduruldu`);
 }
 
@@ -437,18 +508,9 @@ function updateFire(dt) {
     }
     if (hit) {
       const c = hit.object.userData.car;
-      const tmp = new THREE.Vector3();
-      for (let i = c.dirts.length - 1; i >= 0; i--) {
-        c.dirts[i].getWorldPosition(tmp);
-        if (tmp.distanceTo(hit.point) < val('press')) { c.dirtGroup.remove(c.dirts[i]); c.dirts.splice(i, 1); }
-      }
+      c.clean = Math.min(1, c.clean + val('press') * dt * 0.45);
       updatePaint(c);
-      if (c.client && cleanPct(c) >= .95) {
-        c.client = false; c.leaving = true;
-        carBodies.splice(0, carBodies.length, ...carBodies.filter(o => o.userData.car !== c));
-        const pay = Math.round(70 * (1 + val('pay'))); money += pay; wanted = Math.max(0, wanted - 1);
-        showMsg(`+${pay} AZN! Təmiz maşın 🚗✨`);
-      }
+      if (c.client && c.clean >= .95) payClient(c);
     }
     return;
   }
@@ -460,7 +522,7 @@ function updateFire(dt) {
   beep(curWeapon === 2 ? 140 : (curWeapon === 3 ? 280 : 350), 0.08, 'square', 0.07);
 }
 
-// ---------- Hərəkət, 5 Mərtəbə Qüllə, Dialoq ----------
+// ---------- Hərəkət, Lift, Dialoq ----------
 let inCar = false; const keys = {}; let yaw = 0, pitch = -.12;
 const dialogEl = document.getElementById('dialog');
 function blocked(x, z, pad) { return colliders.some(b => x > b.minX - pad && x < b.maxX + pad && z > b.minZ - pad && z < b.maxZ + pad); }
@@ -473,13 +535,25 @@ function nearestCar(pos, maxDist = 4.6) {
   }
   return best;
 }
+function nearLift() { return Math.hypot(player.position.x - LIFT.x, player.position.z - LIFT.z) < LIFT.r; }
+function cycleLift() {
+  if (inCar) { toggleTime(); return; }
+  if (nearLift()) {
+    liftFloor = (liftFloor + 1) % (TOWER.floors + 1);
+    player.position.y = liftFloor * TOWER.floorH + 0.25;
+    beep(540 + liftFloor * 90, 0.14);
+    showMsg(`🛗 Lift: ${liftFloor === 0 ? '1-ci (Yer)' : (liftFloor + 1) + '-ci mərtəbə'}`);
+  } else {
+    toggleTime();
+  }
+}
 function interact() {
   if (inCar) {
     const r = activeCar.g.rotation.y; inCar = false; activeCar.g.remove(headLight);
     player.position.set(activeCar.g.position.x - Math.sin(r) * 2.2, activeCar.g.position.y, activeCar.g.position.z - Math.cos(r) * 2.2);
     yaw = r - Math.PI / 2; activeCar.speed = 0; return;
   }
-  const nearNpc = npcs.find(n => n.alive && n.g.position.distanceTo(player.position) < 3.6);
+  const nearNpc = npcs.find(n => n.alive && n.g.position.distanceTo(player.position) < 3.8);
   if (nearNpc) {
     dialogEl.style.display = 'block';
     dialogEl.innerHTML = `<b>${nearNpc.isPolice ? '🚓 Polis' : '🧑 Sakin'}:</b> ${nearNpc.dialog} <small style="opacity:.7">[T bağla]</small>`;
@@ -498,21 +572,15 @@ function updateWalk(dt) {
   const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
   const s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   if (f || s) {
-    const step = (keys.ShiftLeft ? 9.0 : 5.0) * dt / Math.hypot(f, s);
+    const step = (keys.ShiftLeft ? 9.2 : 5.2) * dt / Math.hypot(f, s);
     const nx = player.position.x + (-Math.sin(yaw) * f + Math.cos(yaw) * s) * step;
     const nz = player.position.z + (-Math.cos(yaw) * f - Math.sin(yaw) * s) * step;
     if (Math.abs(nx) < WORLD_HALF && !blocked(nx, player.position.z, .4)) player.position.x = nx;
     if (Math.abs(nz) < WORLD_HALF && !blocked(player.position.x, nz, .4)) player.position.z = nz;
   }
-  const insideTower = Math.abs(player.position.x - TOWER.x) < TOWER.w / 2 - 0.6 && Math.abs(player.position.z - TOWER.z) < TOWER.d / 2 - 0.6;
-  let targetY = 0;
-  if (insideTower) {
-    const nearRamp = Math.abs(player.position.x - (TOWER.x + 6)) < 3.2;
-    for (const fy of floorHeights) {
-      if (player.position.y + (nearRamp ? 2.4 : 0.7) >= fy) targetY = fy + 0.2;
-    }
-  }
-  player.position.y += (targetY - player.position.y) * Math.min(1, dt * 8);
+  const targetLiftY = liftFloor * TOWER.floorH + 0.25;
+  liftMesh.position.y += (targetLiftY - liftMesh.position.y) * Math.min(1, dt * 6);
+  if (nearLift()) player.position.y = liftMesh.position.y;
 }
 
 function updateDrive(dt) {
@@ -537,6 +605,11 @@ function updateDrive(dt) {
 
 function updateWorldAI(dt, now) {
   for (const c of carList) {
+    if (c.isPolice && c.sirenR && c.sirenB) {
+      const fl = Math.sin(now * .02) > 0;
+      c.sirenR.material.color.setHex(wanted > 0 ? (fl ? 0xff1744 : 0x330008) : 0x550000);
+      c.sirenB.material.color.setHex(wanted > 0 ? (!fl ? 0x2979ff : 0x001144) : 0x002255);
+    }
     if (!c.traffic || c.exploded) continue;
     c.g.position.x += Math.cos(c.g.rotation.y) * c.speed;
     if (c.g.position.x > WORLD_HALF) c.g.position.x = -WORLD_HALF;
@@ -544,24 +617,26 @@ function updateWorldAI(dt, now) {
   }
   const P = inCar ? activeCar.g.position : player.position;
   for (const n of npcs) {
-    if (!n.alive) continue;
+    if (!n.alive) {
+      n.deadTimer -= dt;
+      if (n.deadTimer <= 0) { n.alive = true; n.hp = 3; n.g.rotation.x = 0; n.g.position.copy(n.home); }
+      continue;
+    }
     if (n.isPolice && wanted > 0) {
       const dx = P.x - n.g.position.x, dz = P.z - n.g.position.z, dist = Math.hypot(dx, dz);
-      const spd = (3.0 + wanted * 1.25 + n.tier * 0.7) * dt;
+      const spd = (3.2 + wanted * 1.3 + n.tier * 0.75) * dt;
       if (dist > 4.2) {
         n.g.rotation.y = Math.atan2(dx, dz);
         n.g.position.x += (dx / dist) * spd; n.g.position.z += (dz / dist) * spd;
       }
       n.shootT -= dt;
-      if (dist < 38 && n.shootT <= 0) {
-        n.shootT = Math.max(0.45, 1.6 - wanted * 0.24);
-        const dmg = 4 + wanted * 2.8 + n.tier * 2.2;
-        hp = Math.max(0, hp - dmg);
+      if (dist < 40 && n.shootT <= 0) {
+        n.shootT = Math.max(0.42, 1.55 - wanted * 0.24);
+        hp = Math.max(0, hp - (4 + wanted * 2.8 + n.tier * 2.2));
         beep(260, 0.05, 'triangle', 0.04);
         if (hp <= 0) {
-          hp = 100; wanted = 0; money = Math.max(0, money - 100);
-          inCar = false; player.position.set(0, 0, 7);
-          showMsg('🚑 Xəstəxanaya düşdün! 100 AZN xərc');
+          hp = 100; wanted = 0; liftFloor = 0; money = Math.max(0, money - 100);
+          inCar = false; player.position.set(0, 0, 7); showMsg('🚑 Xəstəxanaya düşdün! 100 AZN xərc');
         }
       }
     } else {
@@ -571,7 +646,6 @@ function updateWorldAI(dt, now) {
   if (wanted > 0) { wantedDecay -= dt; if (wantedDecay <= 0) { wanted = Math.max(0, wanted - 1); wantedDecay = 20; } }
 }
 
-// ---------- Mağaza, zonalar, radar, HUD ----------
 const shopEl = document.getElementById('shop'), shopList = document.getElementById('shopList');
 let inTap = false, inStore = false, wasInStore = false;
 function buy(k) {
@@ -602,10 +676,15 @@ document.getElementById('lockBtn').onclick = lockMouse;
 document.getElementById('closeShop').onclick = () => { shopEl.style.display = 'none'; lockMouse(); };
 
 const msgEl = document.getElementById('msg'); let msgT = 0;
-function showMsg(t) { msgEl.textContent = t; msgEl.style.opacity = 1; clearTimeout(msgT); msgT = setTimeout(() => { msgEl.style.opacity = 0; }, 2500); }
+function showMsg(t) { msgEl.textContent = t; msgEl.style.opacity = 1; clearTimeout(msgT); msgT = setTimeout(() => { msgEl.style.opacity = 0; }, 2600); }
 
 function updateZones(dt) {
   const P = inCar ? activeCar.g.position : player.position;
+  inWashZone = P.x >= WASH_ZONE.minX && P.x <= WASH_ZONE.maxX && P.z >= WASH_ZONE.minZ && P.z <= WASH_ZONE.maxZ && player.position.y < 2;
+  if (inWashZone && !wasInWashZone) showMsg('🧼 Yuma zonasına qayıtdın — müştərilər gəlir');
+  if (!inWashZone && wasInWashZone) showMsg('🚪 Yuma zonasını tərk etdin — müştərilər dayandı');
+  wasInWashZone = inWashZone;
+
   inTap = Math.hypot(P.x - TAP.x, P.z - TAP.z) < 3.4;
   if (inTap && water < waterMax) water = Math.min(waterMax, water + 40 * dt);
   inStore = Math.abs(P.x - STORE.x) < 6 && Math.abs(P.z - STORE.z) < 6.5;
@@ -615,10 +694,9 @@ function updateZones(dt) {
   if (mission) {
     mission.timeLeft -= dt; marker.rotation.z += dt * 1.4;
     const d = Math.hypot(P.x - mission.x, P.z - mission.z) + Math.abs(P.y - mission.y);
-    if (d < 4.8) {
-      const pay = Math.round(mission.reward * (1 + val('pay')));
-      money += pay; beep(990, 0.16); showMsg(`🏆 Missiya tamamlandı! +${pay} AZN`);
-      mission = null; marker.visible = false;
+    if (d < 5.0) {
+      const pay = Math.round(mission.reward * (1 + val('pay'))); money += pay; beep(990, 0.16);
+      showMsg(`🏆 Missiya tamamlandı! +${pay} AZN`); mission = null; marker.visible = false;
     } else if (mission.timeLeft <= 0) { showMsg('⏱️ Missiya vaxtı bitdi'); mission = null; marker.visible = false; }
   }
 }
@@ -630,8 +708,9 @@ function drawRadar() {
   rCtx.clearRect(0, 0, S, S); rCtx.fillStyle = '#1e293b';
   ROADS_Z.forEach(z => rCtx.fillRect(0, toR(0, z)[1] - 2, S, 4));
   ROADS_X.forEach(x => rCtx.fillRect(toR(x, 0)[0] - 2, 0, 4, S));
+  const [wx, wz] = toR(0, 0); rCtx.fillStyle = '#22c55e'; rCtx.fillRect(wx - 4, wz - 4, 8, 8);
   const [tx, tz] = toR(TOWER.x, TOWER.z); rCtx.fillStyle = '#38bdf8'; rCtx.fillRect(tx - 4, tz - 4, 8, 8);
-  if (mission) { const [mx, mz] = toR(mission.x, mission.z); rCtx.strokeStyle = '#22c55e'; rCtx.lineWidth = 2; rCtx.beginPath(); rCtx.arc(mx, mz, 5, 0, Math.PI * 2); rCtx.stroke(); }
+  if (mission) { const [mx, mz] = toR(mission.x, mission.z); rCtx.strokeStyle = '#facc15'; rCtx.lineWidth = 2; rCtx.beginPath(); rCtx.arc(mx, mz, 5, 0, Math.PI * 2); rCtx.stroke(); }
   for (const n of npcs) {
     if (!n.alive || !n.isPolice || wanted <= 0) continue;
     const [px, pz] = toR(n.g.position.x, n.g.position.z); rCtx.fillStyle = '#ef4444'; rCtx.fillRect(px - 2.5, pz - 2.5, 5, 5);
@@ -654,7 +733,7 @@ const el = {
   hpBar: document.getElementById('hpBar'), hpTxt: document.getElementById('hpTxt'),
   waterBar: document.getElementById('waterBar'), waterTxt: document.getElementById('waterTxt'),
   weaponTxt: document.getElementById('weaponTxt'), ammoTxt: document.getElementById('ammoTxt'),
-  lvl: document.getElementById('lvl'), policeCount: document.getElementById('policeCount'), myClean: document.getElementById('myClean'),
+  floorTxt: document.getElementById('floorTxt'), clients: document.getElementById('clients'), myClean: document.getElementById('myClean'),
   prompt: document.getElementById('prompt'), missionTxt: document.getElementById('missionTxt'), lockBtn: document.getElementById('lockBtn'),
 };
 function updateHud() {
@@ -663,15 +742,16 @@ function updateHud() {
   el.hpBar.style.width = hp + '%'; el.hpTxt.textContent = Math.round(hp);
   el.waterBar.style.width = (water / waterMax * 100) + '%'; el.waterTxt.textContent = Math.round(water) + '/' + waterMax;
   el.weaponTxt.textContent = w.name; el.ammoTxt.textContent = Number.isFinite(w.ammo) ? `${w.ammo}/${w.maxAmmo}` : '∞';
-  el.lvl.textContent = lvl.press + 1;
-  el.policeCount.textContent = npcs.filter(n => n.alive && n.isPolice).length;
-  el.myClean.textContent = Math.round(cleanPct(activeCar) * 100) + '%';
+  el.floorTxt.textContent = liftFloor + 1;
+  el.clients.textContent = carList.filter(c => c.client).length;
+  el.myClean.textContent = Math.round(activeCar.clean * 100) + '%';
   el.missionTxt.textContent = mission ? `${mission.name} · ${Math.ceil(mission.timeLeft)}s` : 'Yeni missiya üçün [Q] bas';
   el.lockBtn.textContent = document.pointerLockElement === cv ? '📌 Siçan kilidlidir' : '🔒 Siçanı kilidlə';
 
-  let txt = ''; const nearNpc = !inCar ? npcs.find(n => n.alive && n.g.position.distanceTo(player.position) < 3.6) : null;
+  let txt = ''; const nearNpc = !inCar ? npcs.find(n => n.alive && n.g.position.distanceTo(player.position) < 3.8) : null;
   const nearCar = !inCar ? nearestCar(player.position, 4.6) : null;
   if (inTap) txt = '💧 Su doldurulur'; else if (inStore) txt = '🏪 Mağazadasınız';
+  else if (!inCar && nearLift()) txt = `🛗 Liftdəsiniz (${liftFloor + 1}/6) — [F] mərtəbə dəyiş`;
   else if (inCar) txt = 'E — düş · Shift — nitro · H — siqnal';
   else if (nearNpc) txt = 'E — danış';
   else if (nearCar) txt = nearCar === myCar ? 'E — maşına min' : 'E — maşını oğurla (★)';
@@ -680,8 +760,9 @@ function updateHud() {
 
 function toggleTime() {
   isNight = !isNight;
-  scene.background = new THREE.Color(isNight ? 0x0b132b : 0xaed4ee); scene.fog = new THREE.Fog(isNight ? 0x0b132b : 0xaed4ee, 75, 300);
+  scene.background = new THREE.Color(isNight ? 0x0b132b : 0xaed4ee); scene.fog = new THREE.Fog(isNight ? 0x0b132b : 0xaed4ee, 75, 310);
   sun.intensity = isNight ? .12 : .95; hemi.intensity = isNight ? .22 : .78; headLight.intensity = isNight ? 3.5 : 0.4;
+  streetBulbs.forEach(b => b.material.color.setHex(isNight ? 0xffe66d : 0x64748b));
   showMsg(isNight ? '🌙 Gecə rejimi' : '☀️ Gündüz rejimi');
 }
 
@@ -694,7 +775,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyR' && !e.repeat) reloadWeapon();
   if (e.code === 'KeyE' && !e.repeat) interact();
   if (e.code === 'KeyQ' && !e.repeat) startMission();
-  if (e.code === 'KeyF' && !e.repeat) toggleTime();
+  if (e.code === 'KeyF' && !e.repeat) cycleLift();
   if (e.code === 'KeyT' && !e.repeat) dialogEl.style.display = 'none';
   if (e.code === 'KeyH' && !e.repeat && inCar) beep(420, 0.22, 'square', 0.05);
 });
@@ -702,8 +783,10 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 
 let lastX = 0, lastY = 0, lookId = null;
 function look(dx, dy) { yaw -= dx * .0025; pitch = Math.max(-1.3, Math.min(1.3, pitch - dy * .0025)); }
+cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
-  lookId = e.pointerId; lastX = e.clientX; lastY = e.clientY; holding = true;
+  lookId = e.pointerId; lastX = e.clientX; lastY = e.clientY;
+  if (e.button === 0) holding = true;
   if (e.pointerType === 'mouse') lockMouse();
 });
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== cv) holding = false; });
@@ -728,11 +811,11 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min((now - last) / 1000, .05); last = now;
   updateWalk(dt); updateDrive(dt); updateWorldAI(dt, now);
-  updateZones(dt); updateFire(dt); updateParts(dt);
+  updateZones(dt); updateFire(dt); updateClients(dt); updateParts(dt);
   updateCamera(); updateHud(); drawRadar(); renderer.render(scene, camera);
 }
 requestAnimationFrame(loop);
-showMsg('Hazırdır! 1-3 silah, 30 güllə maşın, 3 güllə NPC, 5 mərtəbə qüllə');
+showMsg('Hazırdır! Yuma zonasında müştərilər gəlir, çıxanda dayanır');
 </script>
 </body>
 </html>
